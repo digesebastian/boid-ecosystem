@@ -15,11 +15,12 @@
 
 - [x] Spawn insects as single black dots at random on the screen
 - [x] Find design for insects
-- [] Move insects slightly once in a while
-- [] Create more insects near existing insects
+- [x] Move insects slightly once in a while
+- [x] Create more insects near existing insects
 - [x] Kill insect after some time
 - [] Make insects blink
 - [] Make groups of insects blink in unison
+- [] Make insects fade out before dying
 
 ## Sound
 - [] Find a sound for starlings

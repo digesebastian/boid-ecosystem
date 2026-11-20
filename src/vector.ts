@@ -41,6 +41,10 @@ export class Vector {
             this.scale(maxLength);
         }
     }
+
+    toString(): string {
+        return `Vector(x: ${this.x}, y: ${this.y})`;
+    }
 }
 
 export function vectorDistance(v1: Vector, v2: Vector): number {

@@ -67,6 +67,11 @@ import { Settings } from "./settings";
     }    
 
     for (let i = 0; i < insects.length; i++) {
+      if (insects[i].wantsToDuplicate()) {
+        const insect = new Insect(insectTexture, insects[i].position.x, insects[i].position.y);
+        insects.push(insect);
+        app.stage.addChild(insect.sprite);
+      }
       insects[i].update(insects, i);
     }
 
