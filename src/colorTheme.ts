@@ -5,7 +5,8 @@ export const Theme = {
     starling3: '#221E21',
     insect1: '#E09F3E',
     insect2: '#CE4257',
-    insect3: '#92140C'
+    insect3: '#92140C',
+    insectBlink: '#ffdd00'
 } as const;
 
 export const DebugTheme = {

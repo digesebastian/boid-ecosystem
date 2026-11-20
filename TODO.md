@@ -7,6 +7,7 @@
 - [x] make starlings avoid walls
 ### v2
 - [] Create groups of specific size
+- [] Group cohesive force
 - [] Gradually adjust velocity back to max if it is less than max
 - [] Speed up starlings
 - [] Eat insects
@@ -18,7 +19,7 @@
 - [x] Move insects slightly once in a while
 - [x] Create more insects near existing insects
 - [x] Kill insect after some time
-- [] Make insects blink
+- [x] Make insects blink
 - [] Make groups of insects blink in unison
 - [] Make insects fade out before dying
 
