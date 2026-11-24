@@ -21,7 +21,7 @@
 - [x] Kill insect after some time
 - [x] Make insects blink
 - [x] Make groups of insects blink in unison
-- [] Make insects fade out before dying
+- [x] Make insects fade out before dying
 
 ## Sound
 - [] Find a sound for starlings
@@ -29,7 +29,7 @@
 ## Other
 - [x] Add debug mode
     - [x] bug: debug mode border shoves everything
-- [] Create settings file
+- [x] Create settings file
     - [] show adjustable settings in debug
 - [x] Create color palette
 

@@ -8,14 +8,16 @@ import { Blink, createBlink } from './blink';
 export class Insect {
     public position: Vector;
     public sprite: PIXI.Sprite;
-    
+
     private lifetime: number;
+    private dyingTimeLeft: number;
     private velocity: Vector = zeroVector();
     private blinkCooldownLeft: number;
     private hasBlinkedRecently: boolean = false;
     private originalColor: PIXI.ColorSource;
     private originalColorComponents: ColorComponents;
     private blinkColorComponents: ColorComponents = getColorComponents(Theme.insectBlink);
+    private isDying = false;
 
     constructor(
         texture: PIXI.Texture<PIXI.TextureSource<any>>,
@@ -28,6 +30,7 @@ export class Insect {
         this.steerRandomly();
 
         this.blinkCooldownLeft = Settings.INSECT_BLINK_COOLDOWN;
+        this.dyingTimeLeft = Settings.INSECT_DYING_TIME;
         this.lifetime = this.calculateLifetime();
 
         this.sprite = new PIXI.Sprite(texture);
@@ -41,7 +44,7 @@ export class Insect {
     }
 
     private calculateLifetime(): number {
-        return Settings.INSECT_LIFETIME_MIN + Math.random() * (Settings.INSECT_LIFETIME_MAX-Settings.INSECT_LIFETIME_MIN)
+        return Settings.INSECT_LIFETIME_MIN + Math.random() * (Settings.INSECT_LIFETIME_MAX - Settings.INSECT_LIFETIME_MIN)
     }
 
     private steerRandomly() {
@@ -52,6 +55,16 @@ export class Insect {
     }
 
     update(insects: Insect[], blinks: Blink[], ownIndex: number) {
+        if (this.isDying) {
+            this.dyingTimeLeft--;
+            this.sprite.alpha = this.dyingTimeLeft / Settings.INSECT_DYING_TIME; // Fade out effect
+            if (this.dyingTimeLeft <= 0) {
+                this.sprite.destroy();
+                insects.splice(ownIndex, 1)
+            }
+            return; // Exit early if the insect is dying, no further updates needed
+        }
+
         var wantsToMove = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
         if (wantsToMove) {
             this.steerRandomly();
@@ -64,8 +77,7 @@ export class Insect {
 
         this.lifetime--
         if (this.lifetime <= 0) {
-            this.sprite.destroy();
-            insects.splice(ownIndex, 1)
+            this.isDying = true;
         }
     }
 
