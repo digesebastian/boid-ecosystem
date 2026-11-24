@@ -1,8 +1,9 @@
 import * as PIXI from 'pixi.js';
-import { randomVector, Vector, zeroVector } from './vector';
+import { randomVector, Vector, vectorDistance, zeroVector } from './vector';
 import { Theme } from './colorTheme';
 import { getColorComponents, ColorComponents, randomEntry } from './helperFunctions';
 import { Settings } from './settings';
+import { Blink, createBlink } from './blink';
 
 export class Insect {
     public position: Vector;
@@ -50,7 +51,7 @@ export class Insect {
         this.velocity.scale(Settings.INSECT_SPEED);
     }
 
-    update(insects: Insect[], ownIndex: number) {
+    update(insects: Insect[], blinks: Blink[], ownIndex: number) {
         var wantsToMove = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
         if (wantsToMove) {
             this.steerRandomly();
@@ -59,7 +60,7 @@ export class Insect {
         this.sprite.x = this.position.x;
         this.sprite.y = this.position.y;
 
-        this.handleBlink();
+        this.handleBlink(blinks);
 
         this.lifetime--
         if (this.lifetime <= 0) {
@@ -68,7 +69,7 @@ export class Insect {
         }
     }
 
-    private handleBlink() {
+    private handleBlink(blinks: Blink[]) {
         if (this.hasBlinkedRecently) {
             this.blinkCooldownLeft--;
             if (this.blinkCooldownLeft <= 0) {
@@ -87,10 +88,23 @@ export class Insect {
                 this.sprite.tint = (r << 16) | (g << 8) | b;
             }
         } else {
-            var wantsToBlink = Math.random() <= Settings.INSECT_CHANCE_TO_BLINK;
-            if (wantsToBlink) {
-                this.sprite.tint = Theme.insectBlink; // Change color to white
+            var wantsToBlinkSelf = Math.random() <= Settings.INSECT_CHANCE_TO_BLINK;
+            var wantsToBlinkFromNearby = false;
+            for (const blink of blinks) {
+                const distanceToBlink = vectorDistance(this.position, blink.position);
+                const withinDistance = distanceToBlink <= Settings.INSECT_BLINK_SPREAD_DISTANCE;
+                const withinReactionTime = blink.lifetime <= (Settings.INSECT_BLINK_DURATION - Settings.INSECT_BLINK_REACTION_TIME);
+                if (withinDistance && withinReactionTime) {
+                    wantsToBlinkFromNearby = true;
+                    break;
+                }
+            }
+
+            if (wantsToBlinkSelf || wantsToBlinkFromNearby) {
+                // do the blink
+                this.sprite.tint = Theme.insectBlink;
                 this.hasBlinkedRecently = true;
+                blinks.push(createBlink(this.position));
             }
         }
     }

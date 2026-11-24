@@ -4,6 +4,7 @@ import { Insect } from "./insect"
 import { createStarlingTexture, createInsectTexture } from "./textureFactory";
 import { Theme } from "./colorTheme";
 import { Settings } from "./settings";
+import { Blink } from "./blink";
 
 (async () => {
   // Create a new application
@@ -28,6 +29,7 @@ import { Settings } from "./settings";
 
   const insectTexture = createInsectTexture(app.renderer);
   const insects: Insect[] = [];
+  const blinks: Blink[] = [];
 
   const debugGraphics = new Graphics();
   app.stage.addChild(debugGraphics);
@@ -64,7 +66,14 @@ import { Settings } from "./settings";
       const insect = new Insect(insectTexture, Math.random() * app.screen.width, Math.random() * app.screen.height);
       insects.push(insect);
       app.stage.addChild(insect.sprite);
-    }    
+    }
+    
+    for (let i = blinks.length - 1; i >= 0; i--) {
+      blinks[i].lifetime--;
+      if (blinks[i].lifetime <= 0) {
+        blinks.splice(i, 1);
+      }
+    }
 
     for (let i = 0; i < insects.length; i++) {
       if (insects[i].wantsToDuplicate()) {
@@ -72,7 +81,7 @@ import { Settings } from "./settings";
         insects.push(insect);
         app.stage.addChild(insect.sprite);
       }
-      insects[i].update(insects, i);
+      insects[i].update(insects, blinks, i);
     }
 
     });

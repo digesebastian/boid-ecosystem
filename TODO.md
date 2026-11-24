@@ -20,7 +20,7 @@
 - [x] Create more insects near existing insects
 - [x] Kill insect after some time
 - [x] Make insects blink
-- [] Make groups of insects blink in unison
+- [x] Make groups of insects blink in unison
 - [] Make insects fade out before dying
 
 ## Sound
