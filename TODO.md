@@ -11,6 +11,8 @@
 - [x] Gradually adjust velocity back to max if it is less than max
 - [x] Create starlings randomly from outside the edge of the window
 - [] Create groups of starlings
+- [] Debug for groups
+- [] Add logger
 - [] Group cohesive force
 - [] Limit group size
 - [] Eat insects

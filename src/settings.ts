@@ -23,4 +23,6 @@ export const Settings = {
     STARLING_ALIGN_FORCE: 0.01, // Maximum force applied to align with other starlings
     STARLING_BORDER_AVOID_DISTANCE: 10, // Distance from the border to start avoiding
     STARLING_BORDER_AVOID_FORCE: 0.02, // Force applied to avoid the border
+
+    STARLING_GROUP_MERGE_DISTANCE: 50, // Distance within which two starling groups will merge
 };

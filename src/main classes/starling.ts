@@ -2,6 +2,7 @@ import * as PIXI from 'pixi.js';
 import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../auxilliary files/vector';
 import { DebugTheme } from '../graphics/colorTheme';
 import { Settings } from '../settings';
+import { StarlingGroup } from './starlingGroup';
 
 export class Starling {
     private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Settings.STARLING_MAX_SPEED;
@@ -45,7 +46,7 @@ export class Starling {
         this.sprite.rotation = Math.atan2(this.velocity.y, this.velocity.x);
     }
 
-    steer(starlings: Starling[]) {
+    steer(starlings: Starling[], groupVelocity: Vector) {
         this.avoidForce = zeroVector();
         this.alignmentForce = zeroVector();
         this.borderAvoidForce = zeroVector();

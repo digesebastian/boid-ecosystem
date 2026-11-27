@@ -1,10 +1,72 @@
+import { Vector, vectorDistance, zeroVector } from "../auxilliary files/vector";
 import { Starling } from "./starling";
+import { Settings } from "../settings";
 
 export class StarlingGroup {
     private members: Starling[];
+    private centerOfGroup: Vector;
+    private groupRadius: number;
+    private groupVelocity: Vector = zeroVector();
 
     constructor(starlings: Starling[]) {
+        if (starlings.length === 0) {
+            throw new Error("StarlingGroup must have at least one member.");
+        }
+
         this.members = starlings;
+        this.centerOfGroup = this.calculateCenterOfGroup();
+        this.groupRadius = this.calculateGroupRadius();
+        this.groupVelocity = this.calculateGroupVelocity();
+    }
+
+    public update(starlingGroups: StarlingGroup[], ownIndex: number): void {
+        if (this.members.length === 0) {
+            starlingGroups.splice(ownIndex, 1);
+        }
+
+        this.centerOfGroup = this.calculateCenterOfGroup();
+        this.groupVelocity = this.calculateGroupVelocity();
+
+        for (const other of starlingGroups) {
+            if (other === this) continue;
+            const distance = vectorDistance(this.centerOfGroup, other.centerOfGroup);
+            if (distance < (this.groupRadius + other.groupRadius)) {
+                other.merge(this);
+                starlingGroups.splice(ownIndex, 1);
+                return; // Exit after merging to avoid further processing
+            }
+
+        }
+    }
+
+    private calculateCenterOfGroup(): Vector {
+        let sum = zeroVector();
+        for (const starling of this.members) {
+            sum.add(starling.position);
+        }
+        sum.scale(1 / this.members.length);
+        return sum;
+    }
+
+    private calculateGroupRadius(): number {
+        let maxDistance = 0;
+        for (const starling of this.members) {
+            const distance = vectorDistance(this.centerOfGroup, starling.position);
+            if (distance > maxDistance) {
+                maxDistance = distance;
+            }
+        }
+
+        return maxDistance + Settings.STARLING_GROUP_MERGE_DISTANCE;
+    }
+
+    private calculateGroupVelocity(): Vector {
+        let sum = zeroVector();
+        for (const starling of this.members) {
+            sum.add(starling.velocity);
+        }
+        sum.scale(1 / this.members.length);
+        return sum;
     }
 
     public merge(otherGroup: StarlingGroup): void {
@@ -13,6 +75,14 @@ export class StarlingGroup {
 
     public getMembers(): Starling[] {
         return this.members;
+    }
+
+    public getCenterOfGroup(): Vector {
+        return this.centerOfGroup;
+    }
+
+    public getVelocity(): Vector {
+        return this.groupVelocity;
     }
 
     public isSingleStarlingGroup(): boolean {

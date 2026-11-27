@@ -49,14 +49,40 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
 
   let insectTicker = 0;
   let starlingTicker = 0;
+
   app.ticker.add(() => {
     debugGraphics.clear();
+    
+    // add starlings at a regular interval
+    starlingTicker++;
+    if (starlingTicker >= Settings.STARLING_TICK_RATE) {
+      starlingTicker = 0;
+      
+      if (starlings.length < Settings.STARLING_MAX_AMOUNT) {
+        const randomPos: Vector = randomPosOutsideRectangle(app.screen);
+        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics);
+        const starlingGroup = new StarlingGroup([starling]);
+        console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
+        starlings.push(starling);
+        starlingGroups.push(starlingGroup);
+        app.stage.addChild(starling.sprite);
+      }
+    }
 
-    // update starlings
-    for (const starling of starlings) {
-      starling.steer(starlings);
-      if (debugMode) {
-        starling.drawDebug();
+    // update starling groups
+    for (let i = starlingGroups.length - 1; i >= 0; i--) {
+      starlingGroups[i].update(starlingGroups, i);
+    }
+    
+    // update starlings in each group
+    for (const starlingGroup of starlingGroups) {
+      const groupVelocity = starlingGroup.getVelocity();
+
+      for (const starling of starlingGroup.getMembers()) {
+        starling.steer(starlings, groupVelocity);
+        if (debugMode) {
+          starling.drawDebug();
+        }
       }
     }
 
@@ -67,22 +93,6 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
       const insect = new Insect(insectTexture, Math.random() * app.screen.width, Math.random() * app.screen.height);
       insects.push(insect);
       app.stage.addChild(insect.sprite);
-    }
-
-    // add starlings at a regular interval
-    starlingTicker++;
-    if (starlingTicker >= Settings.STARLING_TICK_RATE) {
-      starlingTicker = 0;
-
-      if (starlings.length < Settings.STARLING_MAX_AMOUNT) {
-        const randomPos: Vector = randomPosOutsideRectangle(app.screen);
-        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics);
-        const starlingGroup = new StarlingGroup([starling]);
-        console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
-        starlings.push(starling);
-        starlingGroups.push(starlingGroup);
-        app.stage.addChild(starling.sprite);
-      }
     }
 
     // remove old blinks
