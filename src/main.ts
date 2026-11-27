@@ -8,6 +8,7 @@ import { Blink } from "./minor types/blink";
 import { StarlingGroup } from "./main classes/starlingGroup";
 import { Vector } from "./auxilliary files/vector";
 import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
+import { TickLogger } from "./auxilliary files/TickLogger";
 
 (async () => {
   // Create a new application
@@ -25,6 +26,8 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
 
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
+
+  const tl = new TickLogger(60, true); // Log every 60 ticks (1 second at 60 FPS)
 
   // Create textures for starling and insect
   const starlingTexture = createStarlingTexture(app.renderer);
@@ -53,6 +56,8 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
   app.ticker.add(() => {
     debugGraphics.clear();
 
+    tl.tick();
+
     // add starlings at a regular interval
     starlingTicker++;
     if (starlingTicker >= Settings.STARLING_TICK_RATE) {
@@ -71,21 +76,22 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
 
     // update starling groups
     for (let i = starlingGroups.length - 1; i >= 0; i--) {
-      if (debugMode) {
-        starlingGroups[i].drawDebug();
-      }
       starlingGroups[i].update(starlingGroups, i); // this might remove the group from the array
     }
-
+    
     // update starlings in each group
     for (const starlingGroup of starlingGroups) {
       const groupVelocity = starlingGroup.getVelocity();
-
+      
       for (const starling of starlingGroup.getMembers()) {
         starling.steer(starlings, groupVelocity);
         if (debugMode) {
           starling.drawDebug();
         }
+      }
+      
+      if (debugMode) {
+        starlingGroup.drawDebug();
       }
     }
 

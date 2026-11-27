@@ -12,7 +12,7 @@
 - [x] Create starlings randomly from outside the edge of the window
 - [x] Create groups of starlings
 - [x] Debug for groups
-- [] Add logger
+- [x] Add logger
 - [] Group cohesive force
 - [] Limit group size
 - [] Eat insects
