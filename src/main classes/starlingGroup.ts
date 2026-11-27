@@ -49,6 +49,11 @@ export class StarlingGroup {
         this.debugGraphics.lineTo(this.centerOfGroup.x + this.groupVelocity.x * 50, this.centerOfGroup.y + this.groupVelocity.y * 50);
         this.debugGraphics.circle(this.centerOfGroup.x, this.centerOfGroup.y, this.groupRadius);
         this.debugGraphics.stroke();
+
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.cohesionLine });
+        this.debugGraphics.moveTo(this.centerOfGroup.x, this.centerOfGroup.y);
+        this.debugGraphics.circle(this.centerOfGroup.x, this.centerOfGroup.y, this.groupRadius * Settings.STARLING_GROUP_DEADZONE_RADIUS_PERCENTAGE);
+        this.debugGraphics.stroke();
     }
 
     private calculateCenterOfGroup(): Vector {
@@ -95,6 +100,10 @@ export class StarlingGroup {
 
     public getVelocity(): Vector {
         return this.groupVelocity;
+    }
+
+    public getRadius(): number {
+        return this.groupRadius;
     }
 
     public isSingleStarlingGroup(): boolean {

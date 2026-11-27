@@ -13,7 +13,8 @@
 - [x] Create groups of starlings
 - [x] Debug for groups
 - [x] Add logger
-- [] Group cohesive force
+- [x] Group cohesive force
+- [] Change alignment force to use group velocity
 - [] Limit group size
 - [] Eat insects
     - [] small animation when eating an insect

@@ -16,13 +16,16 @@ export const Settings = {
     STARLING_MAX_AMOUNT: 20, // Maximum number of starlings allowed on the screen
     STARLING_SIZE_SCALE: 0.4, // Scale of the starling sprite
     STARLING_MAX_SPEED: 1.5, // Maximum speed of the starling
-    STARLING_VELOCITY_SCALAR: 0.005, // Amount to increase the velocity by when below maximum speed
+    STARLING_SPEED_UP_SCALAR: 0.005, // Amount to increase the velocity by when below maximum speed
     STARLING_AVOID_DISTANCE: 30, // Minimum distance to maintain from other starlings
     STARLING_AVOID_FORCE: 0.03, // Maximum force applied to avoid other starlings
     STARLING_ALIGN_DISTANCE: 90, // Distance within which to align with other starlings
     STARLING_ALIGN_FORCE: 0.01, // Maximum force applied to align with other starlings
     STARLING_BORDER_AVOID_DISTANCE: 10, // Distance from the border to start avoiding
     STARLING_BORDER_AVOID_FORCE: 0.02, // Force applied to avoid the border
+    STARLING_COHESION_FORCE: 0.015, // Force applied to move towards the center of the group
+    STARLING_COHESION_FORCE_SCALAR: 0.001, // Scalar to multiply the distance to the center of the group when calculating the cohesion force
 
     STARLING_GROUP_MERGE_DISTANCE: 50, // Distance within which two starling groups will merge
+    STARLING_GROUP_DEADZONE_RADIUS_PERCENTAGE: 0.4, // Percentage of the group's radius that defines the deadzone for cohesion
 };

@@ -65,7 +65,7 @@ import { TickLogger } from "./auxilliary files/TickLogger";
 
       if (starlings.length < Settings.STARLING_MAX_AMOUNT) {
         const randomPos: Vector = randomPosOutsideRectangle(app.screen);
-        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics);
+        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
         const starlingGroup = new StarlingGroup([starling], debugGraphics);
         console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
         starlings.push(starling);
@@ -82,17 +82,19 @@ import { TickLogger } from "./auxilliary files/TickLogger";
     // update starlings in each group
     for (const starlingGroup of starlingGroups) {
       const groupVelocity = starlingGroup.getVelocity();
-      
-      for (const starling of starlingGroup.getMembers()) {
-        starling.steer(starlings, groupVelocity);
-        if (debugMode) {
-          starling.drawDebug();
-        }
-      }
+      const groupCenter = starlingGroup.getCenterOfGroup();
+      const groupRadius = starlingGroup.getRadius();
       
       if (debugMode) {
         starlingGroup.drawDebug();
       }
+      for (const starling of starlingGroup.getMembers()) {
+        if (debugMode) {
+          starling.drawDebug();
+        }
+        starling.steer(starlings, groupVelocity, groupCenter, groupRadius);
+      }
+      
     }
 
     // add insects at a regular interval

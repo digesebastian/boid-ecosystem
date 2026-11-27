@@ -43,17 +43,18 @@ export const mixColors = (color1: ColorComponents, color2: ColorComponents, mixR
 export const randomPosOutsideRectangle = (rect: Rectangle): Vector => {
     const random1 = Math.random();
     const random2 = Math.random();
+    const distanceOutside = 20; // Distance outside the rectangle to place the point
 
     switch (Math.floor(random1 * 4)) {
         case 0: // Left
-            return new Vector(-10, random2 * rect.height);
+            return new Vector(-distanceOutside, random2 * rect.height);
         case 1: // Right
-            return new Vector(rect.width + 10, random2 * rect.height);
+            return new Vector(rect.width + distanceOutside, random2 * rect.height);
         case 2: // Top
-            return new Vector(random2 * rect.width, -10);
+            return new Vector(random2 * rect.width, -distanceOutside);
         case 3: // Bottom
-            return new Vector(random2 * rect.width, rect.height + 10);
+            return new Vector(random2 * rect.width, rect.height + distanceOutside);
         default:
-            return new Vector(-10, random2 * rect.height); // Default to left if something goes wrong
+            return new Vector(-distanceOutside, random2 * rect.height); // Default to left if something goes wrong
     }
 }

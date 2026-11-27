@@ -3,6 +3,7 @@ import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../
 import { DebugTheme } from '../graphics/colorTheme';
 import { Settings } from '../settings';
 import { StarlingGroup } from './starlingGroup';
+import { TickLogger } from '../auxilliary files/TickLogger';
 
 export class Starling {
     private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Settings.STARLING_MAX_SPEED;
@@ -17,6 +18,7 @@ export class Starling {
     private avoidForce: Vector = zeroVector();
     private alignmentForce: Vector = zeroVector();
     private borderAvoidForce: Vector = zeroVector();
+    private cohesionForce: Vector = zeroVector();
 
     private screenWidth: number;
     private screenHeight: number;
@@ -29,7 +31,9 @@ export class Starling {
         y: number,
         screenWidth: number,
         screenHeight: number,
-        debugGraphics: PIXI.Graphics) {
+        debugGraphics: PIXI.Graphics,
+        tl: TickLogger
+    ) {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
         this.debugGraphics = debugGraphics;
@@ -46,10 +50,11 @@ export class Starling {
         this.sprite.rotation = Math.atan2(this.velocity.y, this.velocity.x);
     }
 
-    steer(starlings: Starling[], groupVelocity: Vector) {
+    steer(starlings: Starling[], groupVelocity: Vector, groupCenter: Vector, groupRadius: number) {
         this.avoidForce = zeroVector();
         this.alignmentForce = zeroVector();
         this.borderAvoidForce = zeroVector();
+        this.cohesionForce = zeroVector();
 
         let alignmentGroupCount = 0;
         const alignmentGroupVelocity = zeroVector();
@@ -90,12 +95,16 @@ export class Starling {
 
         this.alignmentForce.limit(Starling.ALIGNMENT_FORCE); // Limit the alignment force
         this.applyForce(this.alignmentForce);
-        
+
+        this.cohesionForce = this.computeCohesionForce(groupCenter, groupRadius);
+        this.cohesionForce.limit(Settings.STARLING_COHESION_FORCE);
+        this.applyForce(this.cohesionForce);
+
         // Gradually increase velocity if no other forces are acting and below max speed
         var noOtherForces = this.avoidForce.length === 0 && this.alignmentForce.length === 0 && this.borderAvoidForce.length === 0;
         if (noOtherForces && this.velocity.length < Settings.STARLING_MAX_SPEED) {
             const thrust = new Vector(this.velocity.x, this.velocity.y);
-            thrust.limit(Settings.STARLING_VELOCITY_SCALAR);
+            thrust.limit(Settings.STARLING_SPEED_UP_SCALAR);
             this.applyForce(thrust);
         }
 
@@ -118,6 +127,20 @@ export class Starling {
             avoidForce.add(new Vector(0, -1));
         }
         return avoidForce;
+    }
+
+    private computeCohesionForce(groupCenter: Vector, groupRadius: number): Vector {
+        const distanceToCenter = vectorDistance(this.position, groupCenter);
+        const deadZoneRadius = groupRadius * Settings.STARLING_GROUP_DEADZONE_RADIUS_PERCENTAGE;
+        const distanceToDeadZoneEdge = distanceToCenter - deadZoneRadius;
+        if (distanceToDeadZoneEdge <= 0) {
+            return zeroVector(); // No cohesion force if within the dead zone
+        }
+
+        const cohesionForce = vectorSub(groupCenter, this.position);
+        cohesionForce.normalize();
+        cohesionForce.scale(distanceToDeadZoneEdge * Settings.STARLING_COHESION_FORCE_SCALAR);
+        return cohesionForce;
     }
 
     public drawDebug() {
@@ -144,6 +167,11 @@ export class Starling {
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.borderAvoidLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.borderAvoidForce.x * 2000, this.position.y + this.borderAvoidForce.y * 2000);
+        this.debugGraphics.stroke();
+
+        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.cohesionLine});
+        this.debugGraphics.moveTo(this.position.x, this.position.y);
+        this.debugGraphics.lineTo(this.position.x + this.cohesionForce.x * 2000, this.position.y + this.cohesionForce.y * 2000);
         this.debugGraphics.stroke();
     }
 
