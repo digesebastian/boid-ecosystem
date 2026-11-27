@@ -1,5 +1,5 @@
-import { Vector } from './vector';
-import { Settings } from './settings';
+import { Vector } from '../auxilliary files/vector';
+import { Settings } from '../settings';
 
 
 export type Blink = {

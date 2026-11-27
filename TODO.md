@@ -9,7 +9,7 @@
 - [x] Speed up starlings
     - [x] Fix starlings preferring straight vertical or horisontal lines
 - [x] Gradually adjust velocity back to max if it is less than max
-- [] Create groups of starlings, when enough gather
+- [] Create groups of starlings
 - [] Group cohesive force
 - [] Limit group size
 - [] Eat insects

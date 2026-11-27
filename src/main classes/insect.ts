@@ -1,9 +1,9 @@
 import * as PIXI from 'pixi.js';
-import { randomVector, Vector, vectorDistance, vectorSub, zeroVector } from './vector';
-import { Theme } from './colorTheme';
-import { getColorComponents, ColorComponents, randomEntry } from './helperFunctions';
-import { Settings } from './settings';
-import { Blink, createBlink } from './blink';
+import { randomVector, Vector, vectorDistance, vectorSub, zeroVector } from '../auxilliary files/vector';
+import { Theme } from '../graphics/colorTheme';
+import { getColorComponents, ColorComponents, randomEntry } from '../auxilliary files/helperFunctions';
+import { Settings } from '../settings';
+import { Blink, createBlink } from '../minor types/blink';
 
 export class Insect {
     public position: Vector;

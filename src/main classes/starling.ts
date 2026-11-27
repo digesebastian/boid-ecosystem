@@ -1,7 +1,7 @@
 import * as PIXI from 'pixi.js';
-import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from './vector';
-import { DebugTheme } from './colorTheme';
-import { Settings } from './settings';
+import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../auxilliary files/vector';
+import { DebugTheme } from '../graphics/colorTheme';
+import { Settings } from '../settings';
 
 export class Starling {
     private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Settings.STARLING_MAX_SPEED;
