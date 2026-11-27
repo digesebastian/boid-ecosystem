@@ -10,8 +10,8 @@
     - [x] Fix starlings preferring straight vertical or horisontal lines
 - [x] Gradually adjust velocity back to max if it is less than max
 - [x] Create starlings randomly from outside the edge of the window
-- [] Create groups of starlings
-- [] Debug for groups
+- [x] Create groups of starlings
+- [x] Debug for groups
 - [] Add logger
 - [] Group cohesive force
 - [] Limit group size

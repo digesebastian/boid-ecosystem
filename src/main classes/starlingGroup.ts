@@ -1,14 +1,17 @@
 import { Vector, vectorDistance, zeroVector } from "../auxilliary files/vector";
 import { Starling } from "./starling";
 import { Settings } from "../settings";
+import { Graphics } from "pixi.js";
+import { DebugTheme } from "../graphics/colorTheme";
 
 export class StarlingGroup {
     private members: Starling[];
     private centerOfGroup: Vector;
     private groupRadius: number;
     private groupVelocity: Vector = zeroVector();
+    private debugGraphics: Graphics;
 
-    constructor(starlings: Starling[]) {
+    constructor(starlings: Starling[], debugGraphics: Graphics) {
         if (starlings.length === 0) {
             throw new Error("StarlingGroup must have at least one member.");
         }
@@ -17,6 +20,7 @@ export class StarlingGroup {
         this.centerOfGroup = this.calculateCenterOfGroup();
         this.groupRadius = this.calculateGroupRadius();
         this.groupVelocity = this.calculateGroupVelocity();
+        this.debugGraphics = debugGraphics;
     }
 
     public update(starlingGroups: StarlingGroup[], ownIndex: number): void {
@@ -25,6 +29,7 @@ export class StarlingGroup {
         }
 
         this.centerOfGroup = this.calculateCenterOfGroup();
+        this.groupRadius = this.calculateGroupRadius();
         this.groupVelocity = this.calculateGroupVelocity();
 
         for (const other of starlingGroups) {
@@ -35,8 +40,15 @@ export class StarlingGroup {
                 starlingGroups.splice(ownIndex, 1);
                 return; // Exit after merging to avoid further processing
             }
-
         }
+    }
+
+    public drawDebug() {
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.starlingGroup });
+        this.debugGraphics.moveTo(this.centerOfGroup.x, this.centerOfGroup.y);
+        this.debugGraphics.lineTo(this.centerOfGroup.x + this.groupVelocity.x * 50, this.centerOfGroup.y + this.groupVelocity.y * 50);
+        this.debugGraphics.circle(this.centerOfGroup.x, this.centerOfGroup.y, this.groupRadius);
+        this.debugGraphics.stroke();
     }
 
     private calculateCenterOfGroup(): Vector {

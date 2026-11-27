@@ -48,20 +48,20 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
   });
 
   let insectTicker = 0;
-  let starlingTicker = 0;
+  let starlingTicker = Settings.STARLING_TICK_RATE;
 
   app.ticker.add(() => {
     debugGraphics.clear();
-    
+
     // add starlings at a regular interval
     starlingTicker++;
     if (starlingTicker >= Settings.STARLING_TICK_RATE) {
       starlingTicker = 0;
-      
+
       if (starlings.length < Settings.STARLING_MAX_AMOUNT) {
         const randomPos: Vector = randomPosOutsideRectangle(app.screen);
         const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics);
-        const starlingGroup = new StarlingGroup([starling]);
+        const starlingGroup = new StarlingGroup([starling], debugGraphics);
         console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
         starlings.push(starling);
         starlingGroups.push(starlingGroup);
@@ -71,9 +71,12 @@ import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
 
     // update starling groups
     for (let i = starlingGroups.length - 1; i >= 0; i--) {
-      starlingGroups[i].update(starlingGroups, i);
+      if (debugMode) {
+        starlingGroups[i].drawDebug();
+      }
+      starlingGroups[i].update(starlingGroups, i); // this might remove the group from the array
     }
-    
+
     // update starlings in each group
     for (const starlingGroup of starlingGroups) {
       const groupVelocity = starlingGroup.getVelocity();

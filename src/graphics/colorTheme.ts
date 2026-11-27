@@ -14,4 +14,5 @@ export const DebugTheme = {
     avoidLine: '#ff0000',
     alignmentLine: '#7676ef',
     borderAvoidLine: '#ffff00',
+    starlingGroup: '#ff00ff'
 }
