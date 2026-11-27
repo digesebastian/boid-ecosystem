@@ -23,7 +23,7 @@ export const Settings = {
     STARLING_ALIGN_FORCE: 0.01, // Maximum force applied to align with other starlings
     STARLING_BORDER_AVOID_DISTANCE: 10, // Distance from the border to start avoiding
     STARLING_BORDER_AVOID_FORCE: 0.02, // Force applied to avoid the border
-    STARLING_COHESION_FORCE: 0.015, // Force applied to move towards the center of the group
+    STARLING_COHESION_FORCE: 0.08, // Force applied to move towards the center of the group
     STARLING_COHESION_FORCE_SCALAR: 0.001, // Scalar to multiply the distance to the center of the group when calculating the cohesion force
 
     STARLING_GROUP_MERGE_DISTANCE: 50, // Distance within which two starling groups will merge

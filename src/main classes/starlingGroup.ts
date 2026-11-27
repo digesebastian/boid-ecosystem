@@ -44,9 +44,11 @@ export class StarlingGroup {
     }
 
     public drawDebug() {
+        const vel_x_norm = this.groupVelocity.x / (this.groupVelocity.length || 1);
+        const vel_y_norm = this.groupVelocity.y / (this.groupVelocity.length || 1);
         this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.starlingGroup });
         this.debugGraphics.moveTo(this.centerOfGroup.x, this.centerOfGroup.y);
-        this.debugGraphics.lineTo(this.centerOfGroup.x + this.groupVelocity.x * 50, this.centerOfGroup.y + this.groupVelocity.y * 50);
+        this.debugGraphics.lineTo(this.centerOfGroup.x + vel_x_norm * this.groupRadius, this.centerOfGroup.y + vel_y_norm * this.groupRadius);
         this.debugGraphics.circle(this.centerOfGroup.x, this.centerOfGroup.y, this.groupRadius);
         this.debugGraphics.stroke();
 
@@ -78,6 +80,10 @@ export class StarlingGroup {
     }
 
     private calculateGroupVelocity(): Vector {
+        if (this.isSingleStarlingGroup()) {
+            return zeroVector(); // No group velocity for a single starling group
+        }
+
         let sum = zeroVector();
         for (const starling of this.members) {
             sum.add(starling.velocity);

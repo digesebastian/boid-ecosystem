@@ -24,6 +24,7 @@ export class Starling {
     private screenHeight: number;
 
     private debugGraphics: PIXI.Graphics; // Optional graphics object for debug drawing
+    private tl: TickLogger; // TickLogger instance for logging
 
     constructor(
         texture: PIXI.Texture<PIXI.TextureSource<any>>,
@@ -37,6 +38,7 @@ export class Starling {
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
         this.debugGraphics = debugGraphics;
+        this.tl = tl;
 
         this.position = new Vector(x, y);
         this.velocity = randomVector();
@@ -56,9 +58,6 @@ export class Starling {
         this.borderAvoidForce = zeroVector();
         this.cohesionForce = zeroVector();
 
-        let alignmentGroupCount = 0;
-        const alignmentGroupVelocity = zeroVector();
-
         for (const other of starlings) {
             if (other === this) continue;
 
@@ -71,19 +70,12 @@ export class Starling {
                 contribution.scale(1 / distance); // divide by distance to make the force stronger when closer
                 this.avoidForce.add(contribution);
             }
-
-            // align with nearby starlings
-            if (distance < Settings.STARLING_ALIGN_DISTANCE) {
-                alignmentGroupCount++;
-                alignmentGroupVelocity.add(other.velocity);
-            }
         }
 
-        if (alignmentGroupCount > 0) {
-            alignmentGroupVelocity.scale(1 / alignmentGroupCount); // Average the velocities
-            alignmentGroupVelocity.normalize();
-            alignmentGroupVelocity.scale(Settings.STARLING_MAX_SPEED); // Scale to max speed
-            this.alignmentForce = vectorSub(alignmentGroupVelocity, this.velocity);
+        if (groupVelocity.length > 0) {
+            groupVelocity.normalize();
+            groupVelocity.scale(Settings.STARLING_MAX_SPEED); // Scale to max speed
+            this.alignmentForce = vectorSub(groupVelocity, this.velocity);
         }
 
         this.borderAvoidForce = this.computeBorderAvoidanceForce();
@@ -145,10 +137,10 @@ export class Starling {
 
     public drawDebug() {
         if (!this.debugGraphics) return;
-        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.velocityLine});
-        this.debugGraphics.moveTo(this.position.x, this.position.y);
-        this.debugGraphics.lineTo(this.position.x + this.velocity.x * 50, this.position.y + this.velocity.y * 50);
-        this.debugGraphics.stroke();
+        // this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.velocityLine});
+        // this.debugGraphics.moveTo(this.position.x, this.position.y);
+        // this.debugGraphics.lineTo(this.position.x + this.velocity.x * 50, this.position.y + this.velocity.y * 50);
+        // this.debugGraphics.stroke();
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.avoidLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
@@ -160,8 +152,6 @@ export class Starling {
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.alignmentLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.alignmentForce.x * 2000, this.position.y + this.alignmentForce.y * 2000);
-        this.debugGraphics.stroke();
-        this.debugGraphics.circle(this.position.x, this.position.y, Settings.STARLING_ALIGN_DISTANCE / 2);
         this.debugGraphics.stroke();
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.borderAvoidLine});

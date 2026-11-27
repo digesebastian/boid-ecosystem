@@ -27,7 +27,7 @@ import { TickLogger } from "./auxilliary files/TickLogger";
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
 
-  const tl = new TickLogger(60, true); // Log every 60 ticks (1 second at 60 FPS)
+  const tl = new TickLogger(120, true); // Log every 120 ticks (2 seconds at 60 FPS)
 
   // Create textures for starling and insect
   const starlingTexture = createStarlingTexture(app.renderer);
@@ -96,6 +96,8 @@ import { TickLogger } from "./auxilliary files/TickLogger";
       }
       
     }
+
+    tl.log(()=>`Number of starlings: ${starlings.length}, Number of starling groups: ${starlingGroups.length}`);
 
     // add insects at a regular interval
     insectTicker++;

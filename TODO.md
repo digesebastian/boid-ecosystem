@@ -14,7 +14,7 @@
 - [x] Debug for groups
 - [x] Add logger
 - [x] Group cohesive force
-- [] Change alignment force to use group velocity
+- [x] Change alignment force to use group velocity
 - [] Limit group size
 - [] Eat insects
     - [] small animation when eating an insect
