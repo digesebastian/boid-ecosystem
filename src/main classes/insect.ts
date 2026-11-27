@@ -1,7 +1,7 @@
 import * as PIXI from 'pixi.js';
 import { randomVector, Vector, vectorDistance, vectorSub, zeroVector } from '../auxilliary files/vector';
 import { Theme } from '../graphics/colorTheme';
-import { getColorComponents, ColorComponents, randomEntry } from '../auxilliary files/helperFunctions';
+import { getColorComponents, ColorComponents, randomEntry, mixColors } from '../auxilliary files/helperFunctions';
 import { Settings } from '../settings';
 import { Blink, createBlink } from '../minor types/blink';
 
@@ -70,8 +70,8 @@ export class Insect {
             this.velocity.add(directionToBlink);
         }
 
-        var wantsToMoveArbitrarily = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
-        if (!nearestValidBlink && wantsToMoveArbitrarily) {
+        var wantsToMoveRandomly = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
+        if (!nearestValidBlink && wantsToMoveRandomly) {
             this.steerRandomly();
         }
         this.velocity.limit(Settings.INSECT_SPEED);
@@ -96,11 +96,7 @@ export class Insect {
             } else {
                 const blinkProgress = 1 - (this.blinkCooldownLeft / Settings.INSECT_BLINK_COOLDOWN);
                 const flashAmount = 1 - blinkProgress; // Amount of blink color to mix in (1 at start, 0 at end)
-
-                // Mix the original color and blink color based on the flash amount
-                const r = Math.round(this.originalColorComponents.r + (this.blinkColorComponents.r - this.originalColorComponents.r) * flashAmount);
-                const g = Math.round(this.originalColorComponents.g + (this.blinkColorComponents.g - this.originalColorComponents.g) * flashAmount);
-                const b = Math.round(this.originalColorComponents.b + (this.blinkColorComponents.b - this.originalColorComponents.b) * flashAmount);
+                const { r, g, b } = mixColors(this.originalColorComponents, this.blinkColorComponents, flashAmount);
 
                 this.sprite.tint = (r << 16) | (g << 8) | b;
             }

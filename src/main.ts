@@ -86,7 +86,7 @@ import { StarlingGroup } from "./main classes/starlingGroup";
     }
 
     // update insects
-    for (let i = 0; i < insects.length; i++) {
+    for (let i = insects.length - 1; i >= 0; i--) {
       if (insects[i].wantsToDuplicate()) {
         const insect = new Insect(insectTexture, insects[i].position.x, insects[i].position.y);
         insects.push(insect);
