@@ -9,9 +9,15 @@
 - [x] Speed up starlings
     - [x] Fix starlings preferring straight vertical or horisontal lines
 - [x] Gradually adjust velocity back to max if it is less than max
-- [] Create groups of specific size
+- [] Create groups of starlings, when enough gather
 - [] Group cohesive force
+- [] Limit group size
 - [] Eat insects
+    - [] small animation when eating an insect
+    - [] limit amount of insects that can be eaten by one starling
+    - [] logic for locating insect near a position
+    - [] steer locally towards nearby insect
+    - [] spawn new starlings when group is large enough and starling is well-fed
 - [] Steer groups towards large amounts of insects
 
 
