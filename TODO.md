@@ -15,7 +15,8 @@
 - [x] Add logger
 - [x] Group cohesive force
 - [x] Change alignment force to use group velocity
-- [] Limit group size
+- [x] Limit group size
+- [] Steer too big groups away from each other
 - [] Eat insects
     - [] small animation when eating an insect
     - [] limit amount of insects that can be eaten by one starling

@@ -35,7 +35,8 @@ export class StarlingGroup {
         for (const other of starlingGroups) {
             if (other === this) continue;
             const distance = vectorDistance(this.centerOfGroup, other.centerOfGroup);
-            if (distance < (this.groupRadius + other.groupRadius)) {
+            const isBelowMergingSize = (this.getSize() + other.getSize()) <= Settings.STARLING_GROUP_MAX_SIZE;
+            if (distance < (this.groupRadius + other.groupRadius) && isBelowMergingSize) {
                 other.merge(this);
                 starlingGroups.splice(ownIndex, 1);
                 return; // Exit after merging to avoid further processing
@@ -112,7 +113,11 @@ export class StarlingGroup {
         return this.groupRadius;
     }
 
+    public getSize(): number {
+        return this.members.length;
+    }
+
     public isSingleStarlingGroup(): boolean {
-        return this.members.length === 1;
+        return this.getSize() === 1;
     }
 }

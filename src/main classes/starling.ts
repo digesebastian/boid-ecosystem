@@ -137,10 +137,10 @@ export class Starling {
 
     public drawDebug() {
         if (!this.debugGraphics) return;
-        // this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.velocityLine});
-        // this.debugGraphics.moveTo(this.position.x, this.position.y);
-        // this.debugGraphics.lineTo(this.position.x + this.velocity.x * 50, this.position.y + this.velocity.y * 50);
-        // this.debugGraphics.stroke();
+        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.velocityLine});
+        this.debugGraphics.moveTo(this.position.x, this.position.y);
+        this.debugGraphics.lineTo(this.position.x + this.velocity.x * 50, this.position.y + this.velocity.y * 50);
+        this.debugGraphics.stroke();
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.avoidLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
