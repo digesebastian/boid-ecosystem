@@ -14,8 +14,7 @@ export function createStarlingTexture(renderer: Renderer): Texture<TextureSource
         width: 2,
         color: Theme.starling3
     })
-    .fill(starlingGradient)
-    ;
+    .fill(starlingGradient);
 
   const starlingTexture = renderer.generateTexture(starlingGraphics);
   return starlingTexture;

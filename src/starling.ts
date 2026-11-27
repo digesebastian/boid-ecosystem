@@ -4,6 +4,10 @@ import { DebugTheme } from './colorTheme';
 import { Settings } from './settings';
 
 export class Starling {
+    private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Settings.STARLING_MAX_SPEED;
+    private static readonly AVOID_FORCE = Settings.STARLING_AVOID_FORCE * Settings.STARLING_MAX_SPEED;
+    private static readonly BORDER_AVOID_FORCE = Settings.STARLING_BORDER_AVOID_FORCE * Settings.STARLING_MAX_SPEED;
+
     public sprite: PIXI.Sprite;
     public position: Vector;
     public velocity: Vector;
@@ -34,7 +38,7 @@ export class Starling {
         this.acceleration = zeroVector();
 
         this.sprite = new PIXI.Sprite(texture);
-        this.sprite.scale.set(0.5); // Scale down the sprite for better visibility
+        this.sprite.scale.set(Settings.STARLING_SIZE_SCALE); // Scale down the sprite for better visibility
         this.sprite.anchor.set(0.5); // Set the anchor to the center of the sprite for proper rotation
         this.sprite.x = x;
         this.sprite.y = y;
@@ -77,14 +81,21 @@ export class Starling {
         }
 
         this.borderAvoidForce = this.computeBorderAvoidanceForce();
-        this.borderAvoidForce.limit(Settings.STARLING_BORDER_AVOID_FORCE); // Limit the border avoidance force
+        this.borderAvoidForce.limit(Starling.BORDER_AVOID_FORCE); // Limit the border avoidance force
         this.applyForce(this.borderAvoidForce);
 
-        this.avoidForce.limit(Settings.STARLING_AVOID_FORCE); // Limit the avoidance force
+        this.avoidForce.limit(Starling.AVOID_FORCE); // Limit the avoidance force
         this.applyForce(this.avoidForce);
 
-        this.alignmentForce.limit(Settings.STARLING_ALIGN_FORCE); // Limit the alignment force
+        this.alignmentForce.limit(Starling.ALIGNMENT_FORCE); // Limit the alignment force
         this.applyForce(this.alignmentForce);
+        
+        var noOtherForces = this.avoidForce.length === 0 && this.alignmentForce.length === 0 && this.borderAvoidForce.length === 0;
+        if (noOtherForces && this.velocity.length < Settings.STARLING_MAX_SPEED) {
+            const thrust = new Vector(this.velocity.x, this.velocity.y);
+            thrust.limit(Settings.STARLING_VELOCITY_SCALAR); // Limit the thrust to the velocity scalar
+            this.applyForce(thrust);
+        }
 
         this.updatePosition();
     }
