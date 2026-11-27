@@ -23,11 +23,12 @@ import { Blink } from "./blink";
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
 
-  // Create starling texture
+  // Create textures for starling and insect
   const starlingTexture = createStarlingTexture(app.renderer);
-  const starlings: Starling[] = [];
-
   const insectTexture = createInsectTexture(app.renderer);
+
+  // Initialize arrays
+  const starlings: Starling[] = [];
   const insects: Insect[] = [];
   const blinks: Blink[] = [];
 
@@ -42,6 +43,7 @@ import { Blink } from "./blink";
     }
   });
 
+  // spawn a starling at the mouse click position
   app.stage.on('pointertap', (event) => {
       const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics);
       console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
@@ -53,6 +55,8 @@ import { Blink } from "./blink";
   let insectTicker = 0;
   app.ticker.add(() => {
     debugGraphics.clear();
+
+    // update starlings
     for (const starling of starlings) {
       starling.steer(starlings);
       if (debugMode) {
@@ -60,6 +64,7 @@ import { Blink } from "./blink";
       }
     }
 
+    // add insects at a regular interval
     insectTicker++;
     if (insectTicker >= Settings.INSECT_TICK_RATE) {
       insectTicker = 0;
@@ -68,6 +73,7 @@ import { Blink } from "./blink";
       app.stage.addChild(insect.sprite);
     }
     
+    // remove old blinks
     for (let i = blinks.length - 1; i >= 0; i--) {
       blinks[i].lifetime--;
       if (blinks[i].lifetime <= 0) {
@@ -75,6 +81,7 @@ import { Blink } from "./blink";
       }
     }
 
+    // update insects
     for (let i = 0; i < insects.length; i++) {
       if (insects[i].wantsToDuplicate()) {
         const insect = new Insect(insectTexture, insects[i].position.x, insects[i].position.y);
