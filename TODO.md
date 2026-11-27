@@ -25,6 +25,7 @@
 - [x] Make insects blink
 - [x] Make groups of insects blink in unison
 - [x] Make insects fade out before dying
+- [x] Make insects move towards other blinking insects
 
 ## Sound
 - [] Find a sound for starlings
