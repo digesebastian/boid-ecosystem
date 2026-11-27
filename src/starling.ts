@@ -1,19 +1,9 @@
 import * as PIXI from 'pixi.js';
 import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from './vector';
 import { DebugTheme } from './colorTheme';
+import { Settings } from './settings';
 
 export class Starling {
-    private static readonly AVOID_DISTANCE = 30; // Minimum distance to maintain from other starlings
-    private static readonly AVOID_FORCE = 0.03; // Maximum force applied to avoid other starlings
-
-    private static readonly ALIGN_DISTANCE = 100; // Distance within which to align with other starlings
-    private static readonly ALIGN_FORCE = 0.01; // Maximum force applied to align with other starlings
-
-    private static readonly BORDER_AVOID_DISTANCE = 10; // Distance from the border to start avoiding
-    private static readonly BORDER_AVOID_FORCE = 0.02; // Force applied to avoid the border
-
-    private static readonly MAX_SPEED = 1; // Maximum speed of the starling
-
     public sprite: PIXI.Sprite;
     public position: Vector;
     public velocity: Vector;
@@ -65,7 +55,7 @@ export class Starling {
             const distance = vectorDistance(this.position, other.position);
 
             // avoid other starlings getting too close
-            if (distance < Starling.AVOID_DISTANCE) {
+            if (distance < Settings.STARLING_AVOID_DISTANCE) {
                 const contribution = vectorSub(this.position, other.position);
                 contribution.normalize();
                 contribution.scale(1 / distance); // divide by distance to make the force stronger when closer
@@ -73,7 +63,7 @@ export class Starling {
             }
 
             // align with nearby starlings
-            if (distance < Starling.ALIGN_DISTANCE) {
+            if (distance < Settings.STARLING_ALIGN_DISTANCE) {
                 alignmentGroupCount++;
                 alignmentGroupVelocity.add(other.velocity);
             }
@@ -82,18 +72,18 @@ export class Starling {
         if (alignmentGroupCount > 0) {
             alignmentGroupVelocity.scale(1 / alignmentGroupCount); // Average the velocities
             alignmentGroupVelocity.normalize();
-            alignmentGroupVelocity.scale(Starling.MAX_SPEED); // Scale to max speed
+            alignmentGroupVelocity.scale(Settings.STARLING_MAX_SPEED); // Scale to max speed
             this.alignmentForce = vectorSub(alignmentGroupVelocity, this.velocity);
         }
 
         this.borderAvoidForce = this.computeBorderAvoidanceForce();
-        this.borderAvoidForce.limit(Starling.BORDER_AVOID_FORCE); // Limit the border avoidance force
+        this.borderAvoidForce.limit(Settings.STARLING_BORDER_AVOID_FORCE); // Limit the border avoidance force
         this.applyForce(this.borderAvoidForce);
 
-        this.avoidForce.limit(Starling.AVOID_FORCE); // Limit the avoidance force
+        this.avoidForce.limit(Settings.STARLING_AVOID_FORCE); // Limit the avoidance force
         this.applyForce(this.avoidForce);
 
-        this.alignmentForce.limit(Starling.ALIGN_FORCE); // Limit the alignment force
+        this.alignmentForce.limit(Settings.STARLING_ALIGN_FORCE); // Limit the alignment force
         this.applyForce(this.alignmentForce);
 
         this.updatePosition();
@@ -102,16 +92,16 @@ export class Starling {
     private computeBorderAvoidanceForce(): Vector {
         const avoidForce = zeroVector();
 
-        if (this.position.x < Starling.BORDER_AVOID_DISTANCE) {
+        if (this.position.x < Settings.STARLING_BORDER_AVOID_DISTANCE) {
             avoidForce.add(new Vector(1, 0));
         }
-        if (this.position.x > this.screenWidth - Starling.BORDER_AVOID_DISTANCE) {
+        if (this.position.x > this.screenWidth - Settings.STARLING_BORDER_AVOID_DISTANCE) {
             avoidForce.add(new Vector(-1, 0));
         }
-        if (this.position.y < Starling.BORDER_AVOID_DISTANCE) {
+        if (this.position.y < Settings.STARLING_BORDER_AVOID_DISTANCE) {
             avoidForce.add(new Vector(0, 1));
         }
-        if (this.position.y > this.screenHeight - Starling.BORDER_AVOID_DISTANCE) {
+        if (this.position.y > this.screenHeight - Settings.STARLING_BORDER_AVOID_DISTANCE) {
             avoidForce.add(new Vector(0, -1));
         }
         return avoidForce;
@@ -128,7 +118,7 @@ export class Starling {
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.avoidForce.x * 4000, this.position.y + this.avoidForce.y * 4000);
         this.debugGraphics.stroke();
-        this.debugGraphics.circle(this.position.x, this.position.y, Starling.AVOID_DISTANCE);
+        this.debugGraphics.circle(this.position.x, this.position.y, Settings.STARLING_AVOID_DISTANCE);
         this.debugGraphics.stroke();
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.alignmentLine});
@@ -148,7 +138,7 @@ export class Starling {
 
     private updatePosition() {
         this.velocity.add(this.acceleration);
-        this.velocity.limit(Starling.MAX_SPEED); // Limit the speed to the maximum speed
+        this.velocity.limit(Settings.STARLING_MAX_SPEED); // Limit the speed to the maximum speed
         this.position.add(this.velocity);
 
         this.sprite.x = this.position.x;

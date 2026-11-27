@@ -6,8 +6,8 @@
 - [x] create starling on click 
 - [x] make starlings avoid walls
 ### v2
-- [] Speed up starlings
-    - [] Fix starlings preferring straight vertical or horisontal lines
+- [x] Speed up starlings
+    - [x] Fix starlings preferring straight vertical or horisontal lines
 - [] Create groups of specific size
 - [] Group cohesive force
 - [] Gradually adjust velocity back to max if it is less than max

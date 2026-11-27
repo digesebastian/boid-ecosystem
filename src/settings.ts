@@ -11,4 +11,12 @@ export const Settings = {
     INSECT_BLINK_DURATION: 30, // time in ticks where other insects can see a blink and react to it
     INSECT_BLINK_REACTION_TIME: 20, // time in ticks it takes for another insect to be able to react to a blink after it has been created
     INSECT_DYING_TIME: 300, // time in ticks for an insect to fade out and be removed after its lifetime ends
+
+    STARLING_MAX_SPEED: 1.5, // Maximum speed of the starling
+    STARLING_AVOID_DISTANCE: 30, // Minimum distance to maintain from other starlings
+    STARLING_AVOID_FORCE: 0.03, // Maximum force applied to avoid other starlings
+    STARLING_ALIGN_DISTANCE: 100, // Distance within which to align with other starlings
+    STARLING_ALIGN_FORCE: 0.01, // Maximum force applied to align with other starlings
+    STARLING_BORDER_AVOID_DISTANCE: 10, // Distance from the border to start avoiding
+    STARLING_BORDER_AVOID_FORCE: 0.02, // Force applied to avoid the border
 };
