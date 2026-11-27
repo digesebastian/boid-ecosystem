@@ -12,6 +12,6 @@ export const Theme = {
 export const DebugTheme = {
     velocityLine: '#00ff00',
     avoidLine: '#ff0000',
-    alignmentLine: '#0000ff',
+    alignmentLine: '#7676ef',
     borderAvoidLine: '#ffff00',
 }

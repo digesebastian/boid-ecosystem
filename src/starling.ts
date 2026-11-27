@@ -90,10 +90,11 @@ export class Starling {
         this.alignmentForce.limit(Starling.ALIGNMENT_FORCE); // Limit the alignment force
         this.applyForce(this.alignmentForce);
         
+        // Gradually increase velocity if no other forces are acting and below max speed
         var noOtherForces = this.avoidForce.length === 0 && this.alignmentForce.length === 0 && this.borderAvoidForce.length === 0;
         if (noOtherForces && this.velocity.length < Settings.STARLING_MAX_SPEED) {
             const thrust = new Vector(this.velocity.x, this.velocity.y);
-            thrust.limit(Settings.STARLING_VELOCITY_SCALAR); // Limit the thrust to the velocity scalar
+            thrust.limit(Settings.STARLING_VELOCITY_SCALAR);
             this.applyForce(thrust);
         }
 
@@ -127,19 +128,21 @@ export class Starling {
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.avoidLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
-        this.debugGraphics.lineTo(this.position.x + this.avoidForce.x * 4000, this.position.y + this.avoidForce.y * 4000);
+        this.debugGraphics.lineTo(this.position.x + this.avoidForce.x * 1000, this.position.y + this.avoidForce.y * 1000);
         this.debugGraphics.stroke();
-        this.debugGraphics.circle(this.position.x, this.position.y, Settings.STARLING_AVOID_DISTANCE);
+        this.debugGraphics.circle(this.position.x, this.position.y, Settings.STARLING_AVOID_DISTANCE / 2);
         this.debugGraphics.stroke();
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.alignmentLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
-        this.debugGraphics.lineTo(this.position.x + this.alignmentForce.x * 4000, this.position.y + this.alignmentForce.y * 4000);
+        this.debugGraphics.lineTo(this.position.x + this.alignmentForce.x * 2000, this.position.y + this.alignmentForce.y * 2000);
+        this.debugGraphics.stroke();
+        this.debugGraphics.circle(this.position.x, this.position.y, Settings.STARLING_ALIGN_DISTANCE / 2);
         this.debugGraphics.stroke();
 
         this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.borderAvoidLine});
         this.debugGraphics.moveTo(this.position.x, this.position.y);
-        this.debugGraphics.lineTo(this.position.x + this.borderAvoidForce.x * 4000, this.position.y + this.borderAvoidForce.y * 4000);
+        this.debugGraphics.lineTo(this.position.x + this.borderAvoidForce.x * 2000, this.position.y + this.borderAvoidForce.y * 2000);
         this.debugGraphics.stroke();
     }
 
