@@ -65,6 +65,8 @@ export class Insect {
             return; // Exit early if the insect is dying, no further updates needed
         }
 
+        this.handleBlink(blinks);
+
         var wantsToMove = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
         if (wantsToMove) {
             this.steerRandomly();
@@ -72,8 +74,6 @@ export class Insect {
         this.position.add(this.velocity);
         this.sprite.x = this.position.x;
         this.sprite.y = this.position.y;
-
-        this.handleBlink(blinks);
 
         this.lifetime--
         if (this.lifetime <= 0) {

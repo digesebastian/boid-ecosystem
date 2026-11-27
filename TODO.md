@@ -6,11 +6,14 @@
 - [x] create starling on click 
 - [x] make starlings avoid walls
 ### v2
+- [] Speed up starlings
+    - [] Fix starlings preferring straight vertical or horisontal lines
 - [] Create groups of specific size
 - [] Group cohesive force
 - [] Gradually adjust velocity back to max if it is less than max
-- [] Speed up starlings
 - [] Eat insects
+- [] Steer groups towards large amounts of insects
+
 
 ## Insect
 
@@ -32,7 +35,6 @@
 - [x] Create settings file
     - [] show adjustable settings in debug
 - [x] Create color palette
-
 
 
 # Nice to have
