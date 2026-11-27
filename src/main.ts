@@ -6,6 +6,8 @@ import { Theme } from "./graphics/colorTheme";
 import { Settings } from "./settings";
 import { Blink } from "./minor types/blink";
 import { StarlingGroup } from "./main classes/starlingGroup";
+import { Vector } from "./auxilliary files/vector";
+import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
 
 (async () => {
   // Create a new application
@@ -45,18 +47,8 @@ import { StarlingGroup } from "./main classes/starlingGroup";
     }
   });
 
-  // spawn a starling at the mouse click position
-  app.stage.on('pointertap', (event) => {
-    const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics);
-    const starlingGroup = new StarlingGroup([starling]);
-    console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
-    starlings.push(starling);
-    starlingGroups.push(starlingGroup);
-    app.stage.addChild(starling.sprite);
-  });
-
-
   let insectTicker = 0;
+  let starlingTicker = 0;
   app.ticker.add(() => {
     debugGraphics.clear();
 
@@ -75,6 +67,22 @@ import { StarlingGroup } from "./main classes/starlingGroup";
       const insect = new Insect(insectTexture, Math.random() * app.screen.width, Math.random() * app.screen.height);
       insects.push(insect);
       app.stage.addChild(insect.sprite);
+    }
+
+    // add starlings at a regular interval
+    starlingTicker++;
+    if (starlingTicker >= Settings.STARLING_TICK_RATE) {
+      starlingTicker = 0;
+
+      if (starlings.length < Settings.STARLING_MAX_AMOUNT) {
+        const randomPos: Vector = randomPosOutsideRectangle(app.screen);
+        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics);
+        const starlingGroup = new StarlingGroup([starling]);
+        console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
+        starlings.push(starling);
+        starlingGroups.push(starlingGroup);
+        app.stage.addChild(starling.sprite);
+      }
     }
 
     // remove old blinks

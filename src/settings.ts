@@ -12,6 +12,8 @@ export const Settings = {
     INSECT_BLINK_REACTION_TIME: 20, // time in ticks it takes for another insect to be able to react to a blink after it has been created
     INSECT_DYING_TIME: 300, // time in ticks for an insect to fade out and be removed after its lifetime ends
 
+    STARLING_TICK_RATE: 1500, // Time between spawning new starlings
+    STARLING_MAX_AMOUNT: 20, // Maximum number of starlings allowed on the screen
     STARLING_SIZE_SCALE: 0.4, // Scale of the starling sprite
     STARLING_MAX_SPEED: 1.5, // Maximum speed of the starling
     STARLING_VELOCITY_SCALAR: 0.005, // Amount to increase the velocity by when below maximum speed

@@ -1,3 +1,6 @@
+import { Vector } from "./vector";
+import { Rectangle } from "pixi.js";
+
 export const lerp = (start: number, end: number, amt: number) => start + (end - start) * amt;
 
 export const lerpAngle = (start: number, end: number, amt: number) => {
@@ -35,4 +38,22 @@ export const mixColors = (color1: ColorComponents, color2: ColorComponents, mixR
     const b = Math.round(color1.b + (color2.b - color1.b) * mixRatio);
 
     return { r, g, b };
+}
+
+export const randomPosOutsideRectangle = (rect: Rectangle): Vector => {
+    const random1 = Math.random();
+    const random2 = Math.random();
+
+    switch (Math.floor(random1 * 4)) {
+        case 0: // Left
+            return new Vector(-10, random2 * rect.height);
+        case 1: // Right
+            return new Vector(rect.width + 10, random2 * rect.height);
+        case 2: // Top
+            return new Vector(random2 * rect.width, -10);
+        case 3: // Bottom
+            return new Vector(random2 * rect.width, rect.height + 10);
+        default:
+            return new Vector(-10, random2 * rect.height); // Default to left if something goes wrong
+    }
 }
