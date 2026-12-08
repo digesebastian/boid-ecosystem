@@ -5,8 +5,8 @@ import { Settings } from '../settings';
 import { TickLogger } from '../auxilliary files/tickLogger';
 
 export class Starling {
-    private static readonly MAX_SPEED = Settings.STARLING_MAX_SPEED;
-    private static readonly CRUISE_SPEED = Settings.STARLING_MAX_SPEED * Settings.STARLING_CRUISE_SPEED_FACTOR; // Cruise speed is half of max speed
+    private static readonly CRUISE_SPEED = Settings.STARLING_CRUISE_SPEED; // Cruise speed is half of max speed
+    private static readonly MAX_SPEED = Starling.CRUISE_SPEED * Settings.STARLING_MAX_SPEED_FACTOR; // Max speed is a factor of cruise speed
 
     private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Starling.CRUISE_SPEED;
     private static readonly AVOID_FORCE = Settings.STARLING_AVOID_FORCE * Starling.CRUISE_SPEED;
@@ -136,6 +136,7 @@ export class Starling {
         if (distanceToDeadZoneEdge <= 0) {
             return zeroVector(); // No cohesion force if within the dead zone
         }
+        this.shouldExceedCruiseSpeed = true;
 
         const cohesionForce = vectorSub(groupCenter, this.position);
         cohesionForce.normalize();
@@ -145,29 +146,29 @@ export class Starling {
 
     public drawDebug() {
         if (!this.debugGraphics) return;
-        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.velocityLine});
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.velocityLine });
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.velocity.x * 50, this.position.y + this.velocity.y * 50);
         this.debugGraphics.stroke();
 
-        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.avoidLine});
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.avoidLine });
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.avoidForce.x * 1000, this.position.y + this.avoidForce.y * 1000);
         this.debugGraphics.stroke();
         this.debugGraphics.circle(this.position.x, this.position.y, Settings.STARLING_AVOID_DISTANCE / 2);
         this.debugGraphics.stroke();
 
-        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.alignmentLine});
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.alignmentLine });
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.alignmentForce.x * 2000, this.position.y + this.alignmentForce.y * 2000);
         this.debugGraphics.stroke();
 
-        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.borderAvoidLine});
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.borderAvoidLine });
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.borderAvoidForce.x * 2000, this.position.y + this.borderAvoidForce.y * 2000);
         this.debugGraphics.stroke();
 
-        this.debugGraphics.setStrokeStyle({width: 2, color: DebugTheme.cohesionLine});
+        this.debugGraphics.setStrokeStyle({ width: 2, color: DebugTheme.cohesionLine });
         this.debugGraphics.moveTo(this.position.x, this.position.y);
         this.debugGraphics.lineTo(this.position.x + this.cohesionForce.x * 2000, this.position.y + this.cohesionForce.y * 2000);
         this.debugGraphics.stroke();
@@ -179,7 +180,12 @@ export class Starling {
 
     private updatePosition() {
         this.velocity.add(this.acceleration);
-        this.velocity.limit(Starling.CRUISE_SPEED); // Limit the speed to the maximum speed
+        const speedLimit = this.shouldExceedCruiseSpeed ? Starling.MAX_SPEED : Starling.CRUISE_SPEED;
+        if (!this.shouldExceedCruiseSpeed && this.velocity.length > Starling.CRUISE_SPEED) {
+            // Smoothly bleed off sprint speed once back inside the deadzone
+            this.velocity.scale(0.98);
+        }
+        this.velocity.limit(speedLimit);
         this.position.add(this.velocity);
 
         this.sprite.x = this.position.x;

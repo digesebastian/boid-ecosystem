@@ -17,8 +17,8 @@ export const Settings = {
     STARLING_TICK_RATE: 1000, // Time between spawning new starlings
     STARLING_MAX_AMOUNT: 20, // Maximum number of starlings allowed on the screen
     STARLING_SIZE_SCALE: 0.4, // Scale of the starling sprite
-    STARLING_MAX_SPEED: 2, // Maximum speed of the starling
-    STARLING_CRUISE_SPEED_FACTOR: 0.75, // Factor of the maximum speed that defines the cruise speed
+    STARLING_CRUISE_SPEED: 1.5, // Cruise speed of the starling
+    STARLING_MAX_SPEED_FACTOR: 1.2, // Factor to multiply the cruise speed by to get the maximum speed
     STARLING_SPEED_UP_SCALAR: 0.005, // Amount to increase the velocity by when below maximum speed
     STARLING_AVOID_DISTANCE: 30, // Minimum distance to maintain from other starlings
     STARLING_AVOID_FORCE: 0.03, // Maximum force applied to avoid other starlings
