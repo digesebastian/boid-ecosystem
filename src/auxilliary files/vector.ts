@@ -12,12 +12,13 @@ export class Vector {
     }
 
     normalize(): void {
-        if (this.length === 0) {
+        const len = this.length; // cache length to avoid it changing between calls
+        if (len === 0) {
             return; // cannot normalize a zero-length vector
         }
 
-        this.x /= this.length;
-        this.y /= this.length;
+        this.x /= len;
+        this.y /= len;
     }
 
     add(other: Vector): void {

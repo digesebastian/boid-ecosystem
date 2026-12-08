@@ -6,11 +6,25 @@
 - [x] create starling on click 
 - [x] make starlings avoid walls
 ### v2
-- [] Create groups of specific size
-- [] Group cohesive force
-- [] Gradually adjust velocity back to max if it is less than max
-- [] Speed up starlings
+- [x] Speed up starlings
+    - [x] Fix starlings preferring straight vertical or horisontal lines
+- [x] Gradually adjust velocity back to max if it is less than max
+- [x] Create starlings randomly from outside the edge of the window
+- [x] Create groups of starlings
+- [x] Debug for groups
+- [x] Add logger
+- [x] Group cohesive force
+- [x] Change alignment force to use group velocity
+- [x] Limit group size
+- [] Steer too big groups away from each other
 - [] Eat insects
+    - [] small animation when eating an insect
+    - [] limit amount of insects that can be eaten by one starling
+    - [] logic for locating insect near a position
+    - [] steer locally towards nearby insect
+    - [] spawn new starlings when group is large enough and starling is well-fed
+- [] Steer groups towards large amounts of insects
+
 
 ## Insect
 
@@ -22,6 +36,7 @@
 - [x] Make insects blink
 - [x] Make groups of insects blink in unison
 - [x] Make insects fade out before dying
+- [x] Make insects move towards other blinking insects
 
 ## Sound
 - [] Find a sound for starlings
@@ -32,7 +47,8 @@
 - [x] Create settings file
     - [] show adjustable settings in debug
 - [x] Create color palette
-
+- [x] click on starling to enable logging
+    - [x] change color of logged starling
 
 
 # Nice to have

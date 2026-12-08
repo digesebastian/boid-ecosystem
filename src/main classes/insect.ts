@@ -1,9 +1,9 @@
 import * as PIXI from 'pixi.js';
-import { randomVector, Vector, vectorDistance, zeroVector } from './vector';
-import { Theme } from './colorTheme';
-import { getColorComponents, ColorComponents, randomEntry } from './helperFunctions';
-import { Settings } from './settings';
-import { Blink, createBlink } from './blink';
+import { randomVector, Vector, vectorDistance, vectorSub, zeroVector } from '../auxilliary files/vector';
+import { Theme } from '../graphics/colorTheme';
+import { getColorComponents, ColorComponents, randomEntry, mixColors } from '../auxilliary files/helperFunctions';
+import { Settings } from '../settings';
+import { Blink, createBlink } from '../minor types/blink';
 
 export class Insect {
     public position: Vector;
@@ -49,9 +49,7 @@ export class Insect {
 
     private steerRandomly() {
         var direction = randomVector();
-        this.velocity = direction;
-        this.velocity.normalize();
-        this.velocity.scale(Settings.INSECT_SPEED);
+        this.velocity.add(direction);
     }
 
     update(insects: Insect[], blinks: Blink[], ownIndex: number) {
@@ -65,15 +63,21 @@ export class Insect {
             return; // Exit early if the insect is dying, no further updates needed
         }
 
-        var wantsToMove = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
-        if (wantsToMove) {
+        const nearestValidBlink = this.handleBlink(blinks);
+        if (nearestValidBlink) {
+            const directionToBlink = vectorSub(nearestValidBlink, this.position);
+            directionToBlink.normalize();
+            this.velocity.add(directionToBlink);
+        }
+
+        var wantsToMoveRandomly = Math.random() <= Settings.INSECT_CHANCE_TO_MOVE;
+        if (!nearestValidBlink && wantsToMoveRandomly) {
             this.steerRandomly();
         }
+        this.velocity.limit(Settings.INSECT_SPEED);
         this.position.add(this.velocity);
         this.sprite.x = this.position.x;
         this.sprite.y = this.position.y;
-
-        this.handleBlink(blinks);
 
         this.lifetime--
         if (this.lifetime <= 0) {
@@ -81,7 +85,8 @@ export class Insect {
         }
     }
 
-    private handleBlink(blinks: Blink[]) {
+    private handleBlink(blinks: Blink[]): Vector | null  {
+        var nearestValidBlinkPosition: Vector | null = null;
         if (this.hasBlinkedRecently) {
             this.blinkCooldownLeft--;
             if (this.blinkCooldownLeft <= 0) {
@@ -91,11 +96,7 @@ export class Insect {
             } else {
                 const blinkProgress = 1 - (this.blinkCooldownLeft / Settings.INSECT_BLINK_COOLDOWN);
                 const flashAmount = 1 - blinkProgress; // Amount of blink color to mix in (1 at start, 0 at end)
-
-                // Mix the original color and blink color based on the flash amount
-                const r = Math.round(this.originalColorComponents.r + (this.blinkColorComponents.r - this.originalColorComponents.r) * flashAmount);
-                const g = Math.round(this.originalColorComponents.g + (this.blinkColorComponents.g - this.originalColorComponents.g) * flashAmount);
-                const b = Math.round(this.originalColorComponents.b + (this.blinkColorComponents.b - this.originalColorComponents.b) * flashAmount);
+                const { r, g, b } = mixColors(this.originalColorComponents, this.blinkColorComponents, flashAmount);
 
                 this.sprite.tint = (r << 16) | (g << 8) | b;
             }
@@ -108,7 +109,9 @@ export class Insect {
                 const withinReactionTime = blink.lifetime <= (Settings.INSECT_BLINK_DURATION - Settings.INSECT_BLINK_REACTION_TIME);
                 if (withinDistance && withinReactionTime) {
                     wantsToBlinkFromNearby = true;
-                    break;
+                    if (!nearestValidBlinkPosition || distanceToBlink < vectorDistance(this.position, nearestValidBlinkPosition)) {
+                        nearestValidBlinkPosition = blink.position;
+                    }
                 }
             }
 
@@ -119,6 +122,7 @@ export class Insect {
                 blinks.push(createBlink(this.position));
             }
         }
+        return nearestValidBlinkPosition;
     }
 
     wantsToDuplicate(): boolean {

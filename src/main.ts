@@ -1,18 +1,22 @@
 import { Application, Graphics } from "pixi.js";
-import { Starling } from "./starling";
-import { Insect } from "./insect"
-import { createStarlingTexture, createInsectTexture } from "./textureFactory";
-import { Theme } from "./colorTheme";
+import { Starling } from "./main classes/starling";
+import { Insect } from "./main classes/insect"
+import { createStarlingTexture, createInsectTexture } from "./graphics/textureFactory";
+import { Theme } from "./graphics/colorTheme";
 import { Settings } from "./settings";
-import { Blink } from "./blink";
+import { Blink } from "./minor types/blink";
+import { StarlingGroup } from "./main classes/starlingGroup";
+import { Vector, vectorDistance } from "./auxilliary files/vector";
+import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
+import { TickLogger } from "./auxilliary files/tickLogger";
 
 (async () => {
   // Create a new application
   const app = new Application();
 
   // Initialize the application
-  await app.init({ 
-    background: Theme.background, 
+  await app.init({
+    background: Theme.background,
     resizeTo: window,
     antialias: true, // attempt to smooth edges
   });
@@ -23,13 +27,17 @@ import { Blink } from "./blink";
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
 
-  // Create starling texture
-  const starlingTexture = createStarlingTexture(app.renderer);
-  const starlings: Starling[] = [];
+  const tl = new TickLogger(120, true); // Log every 120 ticks (2 seconds at 60 FPS)
 
+  // Create textures for starling and insect
+  const starlingTexture = createStarlingTexture(app.renderer);
   const insectTexture = createInsectTexture(app.renderer);
+
+  // Initialize arrays
+  const starlings: Starling[] = [];
   const insects: Insect[] = [];
   const blinks: Blink[] = [];
+  const starlingGroups: StarlingGroup[] = [];
 
   const debugGraphics = new Graphics();
   app.stage.addChild(debugGraphics);
@@ -42,24 +50,75 @@ import { Blink } from "./blink";
     }
   });
 
-  app.stage.on('pointertap', (event) => {
-      const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics);
-      console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
-      starlings.push(starling);
-      app.stage.addChild(starling.sprite);
-    });
+  if (Settings.STARLING_SPAWN_ON_CLICK) {
+    app.stage.on('pointertap', (event) => {
+        const clickPos = new Vector(event.x, event.y);
+        const clickedStarling = starlings.find(
+            (s) => vectorDistance(clickPos, s.position) <= 25
+        );
+        if (clickedStarling) {
+            clickedStarling.toggleLogging();
+            console.log(`Toggled logging for starling at (${clickedStarling.position.x.toFixed(2)}, ${clickedStarling.position.y.toFixed(2)})`);
+            return; // Exit if a starling was clicked
+        }
 
-  
+        const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
+        const starlingGroup = new StarlingGroup([starling], debugGraphics);
+        console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
+        starlings.push(starling);
+        starlingGroups.push(starlingGroup);
+        app.stage.addChild(starling.sprite);
+      });
+  }
+
   let insectTicker = 0;
+  let starlingTicker = Settings.STARLING_TICK_RATE;
+
   app.ticker.add(() => {
     debugGraphics.clear();
-    for (const starling of starlings) {
-      starling.steer(starlings);
-      if (debugMode) {
-        starling.drawDebug();
+
+    tl.tick();
+
+    // add starlings at a regular interval
+    starlingTicker++;
+    if (starlingTicker >= Settings.STARLING_TICK_RATE) {
+      starlingTicker = 0;
+
+      if (starlings.length < Settings.STARLING_MAX_AMOUNT && Settings.STARLING_SPAWN_RANDOMLY) {
+        const randomPos: Vector = randomPosOutsideRectangle(app.screen);
+        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
+        const starlingGroup = new StarlingGroup([starling], debugGraphics);
+        console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
+        starlings.push(starling);
+        starlingGroups.push(starlingGroup);
+        app.stage.addChild(starling.sprite);
       }
     }
 
+    // update starling groups
+    for (let i = starlingGroups.length - 1; i >= 0; i--) {
+      starlingGroups[i].update(starlingGroups, i); // this might remove the group from the array
+    }
+    
+    // update starlings in each group
+    for (const starlingGroup of starlingGroups) {
+      const groupVelocity = starlingGroup.getVelocity();
+      const groupCenter = starlingGroup.getCenterOfGroup();
+      const groupRadius = starlingGroup.getRadius();
+      
+      if (debugMode) {
+        starlingGroup.drawDebug();
+      }
+      for (const starling of starlingGroup.getMembers()) {
+        if (debugMode) {
+          starling.drawDebug();
+        }
+        starling.steer(starlings, groupVelocity, groupCenter, groupRadius);
+      }
+      
+    }
+
+    // add insects at a regular interval
     insectTicker++;
     if (insectTicker >= Settings.INSECT_TICK_RATE) {
       insectTicker = 0;
@@ -67,7 +126,8 @@ import { Blink } from "./blink";
       insects.push(insect);
       app.stage.addChild(insect.sprite);
     }
-    
+
+    // remove old blinks
     for (let i = blinks.length - 1; i >= 0; i--) {
       blinks[i].lifetime--;
       if (blinks[i].lifetime <= 0) {
@@ -75,7 +135,8 @@ import { Blink } from "./blink";
       }
     }
 
-    for (let i = 0; i < insects.length; i++) {
+    // update insects
+    for (let i = insects.length - 1; i >= 0; i--) {
       if (insects[i].wantsToDuplicate()) {
         const insect = new Insect(insectTexture, insects[i].position.x, insects[i].position.y);
         insects.push(insect);
@@ -84,5 +145,5 @@ import { Blink } from "./blink";
       insects[i].update(insects, blinks, i);
     }
 
-    });
+  });
 })();
