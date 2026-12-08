@@ -3,10 +3,13 @@ export const Theme = {
     starling1: '#424B5A',
     starling2: '#273146',
     starling3: '#221E21',
+    starlingLogging: '#ea00ff',
     insect1: '#E09F3E',
     insect2: '#CE4257',
     insect3: '#92140C',
-    insectBlink: '#ffdd00'
+    insectBlink: '#ffdd00',
+    white: '#ffffff',
+    black: '#000000',
 } as const;
 
 export const DebugTheme = {

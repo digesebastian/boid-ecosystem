@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js';
 import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../auxilliary files/vector';
-import { DebugTheme } from '../graphics/colorTheme';
+import { DebugTheme, Theme } from '../graphics/colorTheme';
 import { Settings } from '../settings';
 import { TickLogger } from '../auxilliary files/tickLogger';
 
@@ -179,7 +179,7 @@ export class Starling {
 
     private updatePosition() {
         this.velocity.add(this.acceleration);
-        this.velocity.limit(Settings.STARLING_MAX_SPEED); // Limit the speed to the maximum speed
+        this.velocity.limit(Starling.CRUISE_SPEED); // Limit the speed to the maximum speed
         this.position.add(this.velocity);
 
         this.sprite.x = this.position.x;
@@ -191,6 +191,7 @@ export class Starling {
 
     public toggleLogging() {
         this.loggingEnabled = !this.loggingEnabled;
+        this.sprite.tint = this.loggingEnabled ? Theme.black : Theme.white; // Change color to indicate logging state
     }
 
     private log(message: () => string) {
