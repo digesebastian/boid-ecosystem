@@ -52,23 +52,23 @@ import { TickLogger } from "./auxilliary files/tickLogger";
 
   if (Settings.STARLING_SPAWN_ON_CLICK) {
     app.stage.on('pointertap', (event) => {
-        const clickPos = new Vector(event.x, event.y);
-        const clickedStarling = starlings.find(
-            (s) => vectorDistance(clickPos, s.position) <= 25
-        );
-        if (clickedStarling) {
-            clickedStarling.toggleLogging();
-            console.log(`Toggled logging for starling at (${clickedStarling.position.x.toFixed(2)}, ${clickedStarling.position.y.toFixed(2)})`);
-            return; // Exit if a starling was clicked
-        }
+      const clickPos = new Vector(event.x, event.y);
+      const clickedStarling = starlings.find(
+        (s) => vectorDistance(clickPos, s.position) <= 25
+      );
+      if (clickedStarling) {
+        clickedStarling.toggleLogging();
+        console.log(`Toggled logging for starling at (${clickedStarling.position.x.toFixed(2)}, ${clickedStarling.position.y.toFixed(2)})`);
+        return; // Exit if a starling was clicked
+      }
 
-        const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
-        const starlingGroup = new StarlingGroup([starling], debugGraphics);
-        console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
-        starlings.push(starling);
-        starlingGroups.push(starlingGroup);
-        app.stage.addChild(starling.sprite);
-      });
+      const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
+      const starlingGroup = new StarlingGroup([starling], debugGraphics);
+      console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
+      starlings.push(starling);
+      starlingGroups.push(starlingGroup);
+      app.stage.addChild(starling.sprite);
+    });
   }
 
   let insectTicker = 0;
@@ -99,13 +99,13 @@ import { TickLogger } from "./auxilliary files/tickLogger";
     for (let i = starlingGroups.length - 1; i >= 0; i--) {
       starlingGroups[i].update(starlingGroups, i); // this might remove the group from the array
     }
-    
+
     // update starlings in each group
     for (const starlingGroup of starlingGroups) {
       const groupVelocity = starlingGroup.getVelocity();
       const groupCenter = starlingGroup.getCenterOfGroup();
       const groupRadius = starlingGroup.getRadius();
-      
+
       if (debugMode) {
         starlingGroup.drawDebug();
       }
@@ -115,7 +115,7 @@ import { TickLogger } from "./auxilliary files/tickLogger";
         }
         starling.steer(starlings, groupVelocity, groupCenter, groupRadius);
       }
-      
+
     }
 
     // add insects at a regular interval
