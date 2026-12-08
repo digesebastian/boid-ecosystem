@@ -12,13 +12,13 @@ export const Settings = {
     INSECT_BLINK_REACTION_TIME: 20, // time in ticks it takes for another insect to be able to react to a blink after it has been created
     INSECT_DYING_TIME: 300, // time in ticks for an insect to fade out and be removed after its lifetime ends
 
-    STARLING_SPAWN_ON_CLICK: true, // Whether to spawn a starling when the user clicks
-    STARLING_SPAWN_RANDOMLY: false, // Whether to spawn starlings randomly over time
+    STARLING_SPAWN_ON_CLICK: false, // Whether to spawn a starling when the user clicks
+    STARLING_SPAWN_RANDOMLY: true, // Whether to spawn starlings randomly over time
     STARLING_TICK_RATE: 1000, // Time between spawning new starlings
     STARLING_MAX_AMOUNT: 20, // Maximum number of starlings allowed on the screen
     STARLING_SIZE_SCALE: 0.4, // Scale of the starling sprite
     STARLING_CRUISE_SPEED: 1.5, // Cruise speed of the starling
-    STARLING_MAX_SPEED_FACTOR: 1.2, // Factor to multiply the cruise speed by to get the maximum speed
+    STARLING_MAX_SPEED_FACTOR: 1.1, // Factor to multiply the cruise speed by to get the maximum speed
     STARLING_SPEED_UP_SCALAR: 0.005, // Amount to increase the velocity by when below maximum speed
     STARLING_AVOID_DISTANCE: 30, // Minimum distance to maintain from other starlings
     STARLING_AVOID_FORCE: 0.03, // Maximum force applied to avoid other starlings
