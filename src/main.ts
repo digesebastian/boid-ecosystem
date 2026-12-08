@@ -6,9 +6,9 @@ import { Theme } from "./graphics/colorTheme";
 import { Settings } from "./settings";
 import { Blink } from "./minor types/blink";
 import { StarlingGroup } from "./main classes/starlingGroup";
-import { Vector } from "./auxilliary files/vector";
+import { Vector, vectorDistance } from "./auxilliary files/vector";
 import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
-import { TickLogger } from "./auxilliary files/TickLogger";
+import { TickLogger } from "./auxilliary files/tickLogger";
 
 (async () => {
   // Create a new application
@@ -50,6 +50,27 @@ import { TickLogger } from "./auxilliary files/TickLogger";
     }
   });
 
+  if (Settings.STARLING_SPAWN_ON_CLICK) {
+    app.stage.on('pointertap', (event) => {
+        const clickPos = new Vector(event.x, event.y);
+        const clickedStarling = starlings.find(
+            (s) => vectorDistance(clickPos, s.position) <= 25
+        );
+        if (clickedStarling) {
+            clickedStarling.toggleLogging();
+            console.log(`Toggled logging for starling at (${clickedStarling.position.x.toFixed(2)}, ${clickedStarling.position.y.toFixed(2)})`);
+            return; // Exit if a starling was clicked
+        }
+
+        const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
+        const starlingGroup = new StarlingGroup([starling], debugGraphics);
+        console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
+        starlings.push(starling);
+        starlingGroups.push(starlingGroup);
+        app.stage.addChild(starling.sprite);
+      });
+  }
+
   let insectTicker = 0;
   let starlingTicker = Settings.STARLING_TICK_RATE;
 
@@ -63,7 +84,7 @@ import { TickLogger } from "./auxilliary files/TickLogger";
     if (starlingTicker >= Settings.STARLING_TICK_RATE) {
       starlingTicker = 0;
 
-      if (starlings.length < Settings.STARLING_MAX_AMOUNT) {
+      if (starlings.length < Settings.STARLING_MAX_AMOUNT && Settings.STARLING_SPAWN_RANDOMLY) {
         const randomPos: Vector = randomPosOutsideRectangle(app.screen);
         const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
         const starlingGroup = new StarlingGroup([starling], debugGraphics);
@@ -96,8 +117,6 @@ import { TickLogger } from "./auxilliary files/TickLogger";
       }
       
     }
-
-    tl.log(()=>`Number of starlings: ${starlings.length}, Number of starling groups: ${starlingGroups.length}`);
 
     // add insects at a regular interval
     insectTicker++;

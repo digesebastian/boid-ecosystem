@@ -2,13 +2,15 @@ import * as PIXI from 'pixi.js';
 import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../auxilliary files/vector';
 import { DebugTheme } from '../graphics/colorTheme';
 import { Settings } from '../settings';
-import { StarlingGroup } from './starlingGroup';
-import { TickLogger } from '../auxilliary files/TickLogger';
+import { TickLogger } from '../auxilliary files/tickLogger';
 
 export class Starling {
-    private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Settings.STARLING_MAX_SPEED;
-    private static readonly AVOID_FORCE = Settings.STARLING_AVOID_FORCE * Settings.STARLING_MAX_SPEED;
-    private static readonly BORDER_AVOID_FORCE = Settings.STARLING_BORDER_AVOID_FORCE * Settings.STARLING_MAX_SPEED;
+    private static readonly MAX_SPEED = Settings.STARLING_MAX_SPEED;
+    private static readonly CRUISE_SPEED = Settings.STARLING_MAX_SPEED * Settings.STARLING_CRUISE_SPEED_FACTOR; // Cruise speed is half of max speed
+
+    private static readonly ALIGNMENT_FORCE = Settings.STARLING_ALIGN_FORCE * Starling.CRUISE_SPEED;
+    private static readonly AVOID_FORCE = Settings.STARLING_AVOID_FORCE * Starling.CRUISE_SPEED;
+    private static readonly BORDER_AVOID_FORCE = Settings.STARLING_BORDER_AVOID_FORCE * Starling.CRUISE_SPEED;
 
     public sprite: PIXI.Sprite;
     public position: Vector;
@@ -20,11 +22,14 @@ export class Starling {
     private borderAvoidForce: Vector = zeroVector();
     private cohesionForce: Vector = zeroVector();
 
+    private shouldExceedCruiseSpeed: boolean = false; // Flag to determine if the starling should exceed cruise speed
+
     private screenWidth: number;
     private screenHeight: number;
 
     private debugGraphics: PIXI.Graphics; // Optional graphics object for debug drawing
     private tl: TickLogger; // TickLogger instance for logging
+    private loggingEnabled: boolean = false; // Flag to enable or disable logging
 
     constructor(
         texture: PIXI.Texture<PIXI.TextureSource<any>>,
@@ -57,6 +62,7 @@ export class Starling {
         this.alignmentForce = zeroVector();
         this.borderAvoidForce = zeroVector();
         this.cohesionForce = zeroVector();
+        this.shouldExceedCruiseSpeed = false;
 
         for (const other of starlings) {
             if (other === this) continue;
@@ -74,7 +80,7 @@ export class Starling {
 
         if (groupVelocity.length > 0) {
             groupVelocity.normalize();
-            groupVelocity.scale(Settings.STARLING_MAX_SPEED); // Scale to max speed
+            groupVelocity.scale(Starling.CRUISE_SPEED); // Scale to max speed
             this.alignmentForce = vectorSub(groupVelocity, this.velocity);
         }
 
@@ -92,9 +98,11 @@ export class Starling {
         this.cohesionForce.limit(Settings.STARLING_COHESION_FORCE);
         this.applyForce(this.cohesionForce);
 
-        // Gradually increase velocity if no other forces are acting and below max speed
+        this.log(() => `Starling at (${this.position.x.toFixed(2)}, ${this.position.y.toFixed(2)}) has forces - Avoid: (${this.avoidForce.x.toFixed(2)}, ${this.avoidForce.y.toFixed(2)}), Alignment: (${this.alignmentForce.x.toFixed(2)}, ${this.alignmentForce.y.toFixed(2)}), Border Avoid: (${this.borderAvoidForce.x.toFixed(2)}, ${this.borderAvoidForce.y.toFixed(2)}), Cohesion: (${this.cohesionForce.x.toFixed(2)}, ${this.cohesionForce.y.toFixed(2)})`);
+
+        // Gradually increase velocity if no other forces are acting and below cruise speed
         var noOtherForces = this.avoidForce.length === 0 && this.alignmentForce.length === 0 && this.borderAvoidForce.length === 0;
-        if (noOtherForces && this.velocity.length < Settings.STARLING_MAX_SPEED) {
+        if (noOtherForces && this.velocity.length < Starling.CRUISE_SPEED) {
             const thrust = new Vector(this.velocity.x, this.velocity.y);
             thrust.limit(Settings.STARLING_SPEED_UP_SCALAR);
             this.applyForce(thrust);
@@ -179,5 +187,15 @@ export class Starling {
         const targetAngle = Math.atan2(this.velocity.y, this.velocity.x);
         this.sprite.rotation = targetAngle;
         this.acceleration = zeroVector(); // Reset acceleration
+    }
+
+    public toggleLogging() {
+        this.loggingEnabled = !this.loggingEnabled;
+    }
+
+    private log(message: () => string) {
+        if (this.loggingEnabled) {
+            this.tl.log(message);
+        }
     }
 }

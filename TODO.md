@@ -47,6 +47,8 @@
 - [x] Create settings file
     - [] show adjustable settings in debug
 - [x] Create color palette
+- [x] click on starling to enable logging
+    - [] change color of logged starling
 
 
 # Nice to have
