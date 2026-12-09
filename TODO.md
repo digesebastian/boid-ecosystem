@@ -18,8 +18,11 @@
 - [x] Limit group size
 - [] Steer too big groups away from each other
 - [] Eat insects
+    - [x] put insects in a grid, so that the starlings only have to check a portion of the window when looking for insects
+    - [] starlings passing over insects eats them
     - [] small animation when eating an insect
     - [] limit amount of insects that can be eaten by one starling
+    - [] display starlings above insects
     - [] logic for locating insect near a position
     - [] steer locally towards nearby insect
     - [] spawn new starlings when group is large enough and starling is well-fed
@@ -53,3 +56,4 @@
 
 # Nice to have
 - [] Allow to select different color palettes
+- [] Grid for starlings, so they only have to check a certain portion of the window, when looking out for other starlings

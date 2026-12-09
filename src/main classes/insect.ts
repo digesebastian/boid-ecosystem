@@ -17,7 +17,8 @@ export class Insect {
     private originalColor: PIXI.ColorSource;
     private originalColorComponents: ColorComponents;
     private blinkColorComponents: ColorComponents = getColorComponents(Theme.insectBlink);
-    private isDying = false;
+    private isDying = false; // Flag to indicate if the insect is in the process of dying (fading out)
+    private isDead = false; // Flag to indicate if the insect is dead and should be removed
 
     constructor(
         texture: PIXI.Texture<PIXI.TextureSource<any>>,
@@ -52,13 +53,12 @@ export class Insect {
         this.velocity.add(direction);
     }
 
-    update(insects: Insect[], blinks: Blink[], ownIndex: number) {
+    update(blinks: Blink[]) {
         if (this.isDying) {
             this.dyingTimeLeft--;
             this.sprite.alpha = this.dyingTimeLeft / Settings.INSECT_DYING_TIME; // Fade out effect
             if (this.dyingTimeLeft <= 0) {
-                this.sprite.destroy();
-                insects.splice(ownIndex, 1)
+                this.isDead = true; // Mark the insect as dead for removal from the array
             }
             return; // Exit early if the insect is dying, no further updates needed
         }
@@ -127,5 +127,9 @@ export class Insect {
 
     wantsToDuplicate(): boolean {
         return Math.random() <= Settings.INSECT_CHANCE_TO_DUPLICATE;
+    }
+
+    getIsDead(): boolean {
+        return this.isDead;
     }
 }
