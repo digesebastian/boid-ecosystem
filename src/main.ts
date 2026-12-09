@@ -74,7 +74,7 @@ import { InsectGrid } from "./main classes/insectGrid";
       console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
       starlings.push(starling);
       starlingGroups.push(starlingGroup);
-      app.stage.addChild(starling.sprite);
+      app.stage.addChild(starling.spriteContainer.container);
     }
   });
 
@@ -138,7 +138,7 @@ import { InsectGrid } from "./main classes/insectGrid";
         console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
         starlings.push(starling);
         starlingGroups.push(starlingGroup);
-        app.stage.addChild(starling.sprite);
+        app.stage.addChild(starling.spriteContainer.container);
       }
     }
 

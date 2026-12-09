@@ -58,3 +58,4 @@
 # Nice to have
 - [] Allow to select different color palettes
 - [] Grid for starlings, so they only have to check a certain portion of the window, when looking out for other starlings
+- [] Animation when starlings need to turn sharply

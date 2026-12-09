@@ -5,6 +5,7 @@ import { Settings } from '../settings';
 import { TickLogger } from '../auxilliary files/tickLogger';
 import { InsectGrid } from './insectGrid';
 import { Insect } from './insect';
+import { StarlingSpriteContainer } from '../graphics/starlingSpriteContainer';
 
 export class Starling {
     private static readonly CRUISE_SPEED = Settings.STARLING_CRUISE_SPEED; // Cruise speed is half of max speed
@@ -14,8 +15,7 @@ export class Starling {
     private static readonly AVOID_FORCE = Settings.STARLING_AVOID_FORCE * Starling.CRUISE_SPEED;
     private static readonly BORDER_AVOID_FORCE = Settings.STARLING_BORDER_AVOID_FORCE * Starling.CRUISE_SPEED;
 
-    public sprite: PIXI.Sprite;
-    public shimmerSprite: PIXI.Sprite;
+    public spriteContainer: StarlingSpriteContainer;
     private shimmerProgress: number = -1;
     public position: Vector;
     public velocity: Vector;
@@ -54,26 +54,8 @@ export class Starling {
         this.velocity = randomVector();
         this.acceleration = zeroVector();
 
-        // Sprite graphics
-        this.sprite = new PIXI.Sprite(texture);
-        this.sprite.scale.set(Settings.STARLING_SIZE_SCALE); // Scale down the sprite for better visibility
-        this.sprite.anchor.set(0.5); // Set the anchor to the center of the sprite for proper rotation
-        this.sprite.x = x;
-        this.sprite.y = y;
-        this.sprite.rotation = Math.atan2(this.velocity.y, this.velocity.x);
-
-        this.shimmerSprite = new PIXI.Sprite(shimmerTexture);
-        this.shimmerSprite.anchor.set(0.5);
-        this.shimmerSprite.visible = false;
-        this.shimmerSprite.tint = Theme.insectBlink;
-
-        const maskSprite = new PIXI.Sprite(texture);
-        maskSprite.tint = 0xffffff;
-        maskSprite.anchor.set(0.5);
-        this.shimmerSprite.mask = maskSprite;
-
-        this.sprite.addChild(maskSprite);
-        this.sprite.addChild(this.shimmerSprite);
+        // Sprite graphics      
+        this.spriteContainer = new StarlingSpriteContainer(texture, shimmerTexture, this.position, this.velocity);
     }
 
 
@@ -208,21 +190,17 @@ export class Starling {
         this.velocity.limit(speedLimit);
         this.position.add(this.velocity);
 
-        this.sprite.x = this.position.x;
-        this.sprite.y = this.position.y;
+        this.spriteContainer.setPosition(this.position);
         const targetAngle = Math.atan2(this.velocity.y, this.velocity.x);
-        this.sprite.rotation = targetAngle;
+        this.spriteContainer.setRotation(targetAngle);
 
         if (this.shimmerProgress >= 0) {
-            this.shimmerProgress += 0.02; // Adjust for faster/slower sweep         
-
-            const halfWidth = this.sprite.texture.width * 0.6;
-            // Sweep from head (+halfWidth) to tail (-halfWidth)
-            this.shimmerSprite.x = halfWidth - (this.shimmerProgress * halfWidth * 2);
+            this.shimmerProgress += 0.02; // Adjust for faster/slower sweep
+            this.spriteContainer.setShimmerProgress(this.shimmerProgress);
 
             if (this.shimmerProgress >= 1) {
                 this.shimmerProgress = -1;
-                this.shimmerSprite.visible = false;
+                this.spriteContainer.setShimmerVisible(false);
             }
         }
 
@@ -249,7 +227,7 @@ export class Starling {
                 insect.setEaten(); // Mark the insect as eaten
                 if (Settings.STARLING_EAT_ANIMATION_ENABLED) {   
                     this.shimmerProgress = 0;
-                    this.shimmerSprite.visible = true;
+                    this.spriteContainer.setShimmerVisible(true);
                 }
             }
         }
@@ -257,7 +235,8 @@ export class Starling {
 
     public toggleLogging() {
         this.loggingEnabled = !this.loggingEnabled;
-        this.sprite.tint = this.loggingEnabled ? Theme.black : Theme.white; // Change color to indicate logging state
+        const mainSprite = this.spriteContainer.getMainSprite();
+        mainSprite.tint = this.loggingEnabled ? Theme.black : Theme.white; // Change color to indicate logging state
     }
 
     private log(message: () => string) {
