@@ -17,7 +17,7 @@ export const Settings = {
     STARLING_SPAWN_ON_CLICK: false, // Whether to spawn a starling when the user clicks
     STARLING_SPAWN_RANDOMLY: true, // Whether to spawn starlings randomly over time
     STARLING_TICK_RATE: 1000, // Time between spawning new starlings
-    STARLING_MAX_AMOUNT: 20, // Maximum number of starlings allowed on the screen
+    STARLING_MAX_AMOUNT: 25, // Maximum number of starlings allowed on the screen
     STARLING_SIZE_SCALE: 0.4, // Scale of the starling sprite
     STARLING_CRUISE_SPEED: 1.5, // Cruise speed of the starling
     STARLING_MAX_SPEED_FACTOR: 1.1, // Factor to multiply the cruise speed by to get the maximum speed
@@ -30,6 +30,7 @@ export const Settings = {
     STARLING_BORDER_AVOID_FORCE: 0.02, // Force applied to avoid the border
     STARLING_COHESION_FORCE: 0.08, // Force applied to move towards the center of the group
     STARLING_COHESION_FORCE_SCALAR: 0.001, // Scalar to multiply the distance to the center of the group when calculating the cohesion force
+    STARLING_EAT_DISTANCE: 8, // Distance within which a starling can eat an insect
 
     STARLING_GROUP_MERGE_DISTANCE: 50, // Distance within which two starling groups will merge
     STARLING_GROUP_DEADZONE_RADIUS_PERCENTAGE: 0.4, // Percentage of the group's radius that defines the deadzone for cohesion

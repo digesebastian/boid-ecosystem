@@ -58,6 +58,7 @@ export class Insect {
             this.dyingTimeLeft--;
             this.sprite.alpha = this.dyingTimeLeft / Settings.INSECT_DYING_TIME; // Fade out effect
             if (this.dyingTimeLeft <= 0) {
+                this.sprite.destroy(); // Remove the sprite from the stage
                 this.isDead = true; // Mark the insect as dead for removal from the array
             }
             return; // Exit early if the insect is dying, no further updates needed
@@ -131,5 +132,10 @@ export class Insect {
 
     getIsDead(): boolean {
         return this.isDead;
+    }
+
+    setEaten() {
+        this.sprite.destroy(); // Remove the sprite from the stage
+        this.isDead = true;
     }
 }

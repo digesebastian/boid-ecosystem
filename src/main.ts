@@ -53,18 +53,19 @@ import { InsectGrid } from "./main classes/insectGrid";
     }
   });
 
-  if (Settings.STARLING_SPAWN_ON_CLICK) {
-    app.stage.on('pointertap', (event) => {
-      // Check if a starling was clicked
-      const clickPos = new Vector(event.x, event.y);
-      const clickedStarling = starlings.find(
-        (s) => vectorDistance(clickPos, s.position) <= 25
-      );
-      // Toggle logging for the clicked starling if one was clicked, otherwise create a new starling
-      if (clickedStarling) {
-        clickedStarling.toggleLogging();
-        return; // Exit if a starling was clicked
-      }
+  app.stage.on('pointertap', (event) => {
+    // Check if a starling was clicked
+    const clickPos = new Vector(event.x, event.y);
+    const clickedStarling = starlings.find(
+      (s) => vectorDistance(clickPos, s.position) <= 25
+    );
+    // Toggle logging for the clicked starling if one was clicked, otherwise create a new starling
+    if (clickedStarling) {
+      clickedStarling.toggleLogging();
+      return; // Exit if a starling was clicked
+    }
+
+    if (Settings.STARLING_SPAWN_ON_CLICK && starlings.length < Settings.STARLING_MAX_AMOUNT) {
 
       // Create new starling at the click position
       const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
@@ -73,8 +74,8 @@ import { InsectGrid } from "./main classes/insectGrid";
       starlings.push(starling);
       starlingGroups.push(starlingGroup);
       app.stage.addChild(starling.sprite);
-    });
-  }
+    }
+  });
 
   let insectTicker = 0;
   let starlingTicker = Settings.STARLING_TICK_RATE; // set to max to spawn a starling immediately
@@ -105,8 +106,8 @@ import { InsectGrid } from "./main classes/insectGrid";
 
     // update existing insects
     for (const insect of insects) {
-      insect.update(blinks);
       if (!insect.getIsDead()) {
+        insect.update(blinks);
         insectGrid.addInsect(insect);
       }
     }
@@ -115,7 +116,6 @@ import { InsectGrid } from "./main classes/insectGrid";
     for (let i = insects.length - 1; i >= 0; i--) {
       const insect = insects[i];
       if (insect.getIsDead()) {
-        insect.sprite.destroy();
         insects.splice(i, 1);
       }
       else if (insect.wantsToDuplicate()) {
@@ -160,6 +160,7 @@ import { InsectGrid } from "./main classes/insectGrid";
           starling.drawDebug();
         }
         starling.steer(starlings, groupVelocity, groupCenter, groupRadius);
+        starling.eatInsects(insectGrid);
       }
     }
   });

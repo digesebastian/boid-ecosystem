@@ -19,7 +19,7 @@
 - [] Steer too big groups away from each other
 - [] Eat insects
     - [x] put insects in a grid, so that the starlings only have to check a portion of the window when looking for insects
-    - [] starlings passing over insects eats them
+    - [x] starlings passing over insects eats them
     - [] small animation when eating an insect
     - [] limit amount of insects that can be eaten by one starling
     - [] display starlings above insects

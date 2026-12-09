@@ -3,6 +3,8 @@ import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../
 import { DebugTheme, Theme } from '../graphics/colorTheme';
 import { Settings } from '../settings';
 import { TickLogger } from '../auxilliary files/tickLogger';
+import { InsectGrid } from './insectGrid';
+import { Insect } from './insect';
 
 export class Starling {
     private static readonly CRUISE_SPEED = Settings.STARLING_CRUISE_SPEED; // Cruise speed is half of max speed
@@ -193,6 +195,28 @@ export class Starling {
         const targetAngle = Math.atan2(this.velocity.y, this.velocity.x);
         this.sprite.rotation = targetAngle;
         this.acceleration = zeroVector(); // Reset acceleration
+    }
+
+    public eatInsects(insectGrid: InsectGrid) {
+        const { col, row } = insectGrid.getCoordinate(this.position);
+        const insects: Insect[] = [];
+
+        for (let dCol = -1; dCol <= 1; dCol++) {
+            for (let dRow = -1; dRow <= 1; dRow++) {
+                const key = insectGrid.getKey(col + dCol, row + dRow);
+                const bucket = insectGrid.getBucket(key);
+                if (bucket) {
+                    insects.push(...bucket);
+                }
+            }
+        }
+
+        for (const insect of insects) {
+            const distance = vectorDistance(this.position, insect.position);
+            if (distance <= Settings.STARLING_EAT_DISTANCE) {                
+                insect.setEaten(); // Mark the insect as eaten
+            }
+        }
     }
 
     public toggleLogging() {
