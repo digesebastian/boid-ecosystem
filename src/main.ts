@@ -1,7 +1,7 @@
 import { Application, Graphics } from "pixi.js";
 import { Starling } from "./main classes/starling";
 import { Insect } from "./main classes/insect"
-import { createStarlingTexture, createInsectTexture } from "./graphics/textureFactory";
+import { createStarlingTexture, createInsectTexture, createStarlingShimmerTexture } from "./graphics/textureFactory";
 import { Theme } from "./graphics/colorTheme";
 import { Settings } from "./settings";
 import { Blink } from "./minor types/blink";
@@ -33,6 +33,7 @@ import { InsectGrid } from "./main classes/insectGrid";
 
   // Create textures for starling and insect
   const starlingTexture = createStarlingTexture(app.renderer);
+  const starlingShimmerTexture = createStarlingShimmerTexture(app.renderer);
   const insectTexture = createInsectTexture(app.renderer);
 
   // Initialize arrays
@@ -68,7 +69,7 @@ import { InsectGrid } from "./main classes/insectGrid";
     if (Settings.STARLING_SPAWN_ON_CLICK && starlings.length < Settings.STARLING_MAX_AMOUNT) {
 
       // Create new starling at the click position
-      const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
+      const starling = new Starling(starlingTexture, starlingShimmerTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
       const starlingGroup = new StarlingGroup([starling], debugGraphics);
       console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
       starlings.push(starling);
@@ -132,7 +133,7 @@ import { InsectGrid } from "./main classes/insectGrid";
 
       if (Settings.STARLING_SPAWN_RANDOMLY && starlings.length < Settings.STARLING_MAX_AMOUNT) {
         const randomPos: Vector = randomPosOutsideRectangle(app.screen);
-        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
+        const starling = new Starling(starlingTexture, starlingShimmerTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
         const starlingGroup = new StarlingGroup([starling], debugGraphics);
         console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
         starlings.push(starling);

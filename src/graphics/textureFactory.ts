@@ -17,6 +17,7 @@ export function createStarlingTexture(renderer: Renderer): Texture<TextureSource
     .fill(starlingGradient);
 
   const starlingTexture = renderer.generateTexture(starlingGraphics);
+  starlingGraphics.destroy(); // Clean up the graphics object after generating the texture
   return starlingTexture;
 }   
 
@@ -34,6 +35,15 @@ const starlingGradient = new FillGradient({
     textureSpace: 'local'
 });
 
+export function createStarlingShimmerTexture(renderer: Renderer): Texture<TextureSource<any>> {
+    const glintGraphics = new Graphics()
+    .rect(0, 0, 50, 50)
+    .fill({ color: Theme.insectBlink });
+    const glintTexture = renderer.generateTexture(glintGraphics);
+    glintGraphics.destroy();
+    return glintTexture;
+}
+
 export function createInsectTexture(renderer: Renderer): Texture<TextureSource<any>> {
     const insectGraphics = new Graphics()
     .circle(0,0,1)
@@ -43,5 +53,6 @@ export function createInsectTexture(renderer: Renderer): Texture<TextureSource<a
     });
     
     const insectTexture = renderer.generateTexture(insectGraphics);
+    insectGraphics.destroy(); // Clean up the graphics object after generating the texture
     return insectTexture; 
 }

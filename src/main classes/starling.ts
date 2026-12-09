@@ -15,6 +15,8 @@ export class Starling {
     private static readonly BORDER_AVOID_FORCE = Settings.STARLING_BORDER_AVOID_FORCE * Starling.CRUISE_SPEED;
 
     public sprite: PIXI.Sprite;
+    public shimmerSprite: PIXI.Sprite;
+    private shimmerProgress: number = -1;
     public position: Vector;
     public velocity: Vector;
     private acceleration: Vector;
@@ -35,6 +37,7 @@ export class Starling {
 
     constructor(
         texture: PIXI.Texture<PIXI.TextureSource<any>>,
+        shimmerTexture: PIXI.Texture<PIXI.TextureSource<any>>,
         x: number,
         y: number,
         screenWidth: number,
@@ -51,13 +54,28 @@ export class Starling {
         this.velocity = randomVector();
         this.acceleration = zeroVector();
 
+        // Sprite graphics
         this.sprite = new PIXI.Sprite(texture);
         this.sprite.scale.set(Settings.STARLING_SIZE_SCALE); // Scale down the sprite for better visibility
         this.sprite.anchor.set(0.5); // Set the anchor to the center of the sprite for proper rotation
         this.sprite.x = x;
         this.sprite.y = y;
         this.sprite.rotation = Math.atan2(this.velocity.y, this.velocity.x);
+
+        this.shimmerSprite = new PIXI.Sprite(shimmerTexture);
+        this.shimmerSprite.anchor.set(0.5);
+        this.shimmerSprite.visible = false;
+        this.shimmerSprite.tint = Theme.insectBlink;
+
+        const maskSprite = new PIXI.Sprite(texture);
+        maskSprite.tint = 0xffffff;
+        maskSprite.anchor.set(0.5);
+        this.shimmerSprite.mask = maskSprite;
+
+        this.sprite.addChild(maskSprite);
+        this.sprite.addChild(this.shimmerSprite);
     }
+
 
     steer(starlings: Starling[], groupVelocity: Vector, groupCenter: Vector, groupRadius: number) {
         this.avoidForce = zeroVector();
@@ -194,6 +212,20 @@ export class Starling {
         this.sprite.y = this.position.y;
         const targetAngle = Math.atan2(this.velocity.y, this.velocity.x);
         this.sprite.rotation = targetAngle;
+
+        if (this.shimmerProgress >= 0) {
+            this.shimmerProgress += 0.02; // Adjust for faster/slower sweep         
+
+            const halfWidth = this.sprite.texture.width * 0.6;
+            // Sweep from head (+halfWidth) to tail (-halfWidth)
+            this.shimmerSprite.x = halfWidth - (this.shimmerProgress * halfWidth * 2);
+
+            if (this.shimmerProgress >= 1) {
+                this.shimmerProgress = -1;
+                this.shimmerSprite.visible = false;
+            }
+        }
+
         this.acceleration = zeroVector(); // Reset acceleration
     }
 
@@ -213,8 +245,12 @@ export class Starling {
 
         for (const insect of insects) {
             const distance = vectorDistance(this.position, insect.position);
-            if (distance <= Settings.STARLING_EAT_DISTANCE) {                
+            if (distance <= Settings.STARLING_EAT_DISTANCE) {
                 insect.setEaten(); // Mark the insect as eaten
+                if (Settings.STARLING_EAT_ANIMATION_ENABLED) {   
+                    this.shimmerProgress = 0;
+                    this.shimmerSprite.visible = true;
+                }
             }
         }
     }

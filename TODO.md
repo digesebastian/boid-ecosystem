@@ -17,10 +17,11 @@
 - [x] Change alignment force to use group velocity
 - [x] Limit group size
 - [] Steer too big groups away from each other
+- [] Make group velocity less dependent on cohesion and avoid forces
 - [] Eat insects
     - [x] put insects in a grid, so that the starlings only have to check a portion of the window when looking for insects
     - [x] starlings passing over insects eats them
-    - [] small animation when eating an insect
+    - [x] small animation when eating an insect
     - [] limit amount of insects that can be eaten by one starling
     - [] display starlings above insects
     - [] logic for locating insect near a position
