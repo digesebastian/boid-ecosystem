@@ -85,7 +85,7 @@ export class Insect {
         }
     }
 
-    private handleBlink(blinks: Blink[]): Vector | null  {
+    private handleBlink(blinks: Blink[]): Vector | null {
         var nearestValidBlinkPosition: Vector | null = null;
         if (this.hasBlinkedRecently) {
             this.blinkCooldownLeft--;

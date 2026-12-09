@@ -1,6 +1,6 @@
 export class TickLogger {
     private tickCount = 0;
-    constructor(private interval: number, public enabled = false) {}
+    constructor(private interval: number, public enabled = false) { }
 
     public tick() {
         this.tickCount++;

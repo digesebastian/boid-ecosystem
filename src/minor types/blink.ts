@@ -7,4 +7,4 @@ export type Blink = {
     lifetime: number
 }
 
-export const createBlink = (position: Vector): Blink => { return {position: position, lifetime: Settings.INSECT_BLINK_DURATION}; }
+export const createBlink = (position: Vector): Blink => { return { position: position, lifetime: Settings.INSECT_BLINK_DURATION }; }
