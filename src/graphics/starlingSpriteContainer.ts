@@ -15,7 +15,7 @@ export class StarlingSpriteContainer {
         const container = new PIXI.Container();
         container.x = position.x;
         container.y = position.y;
-        container.scale.set(Settings.STARLING_SIZE_SCALE); // Scale down the sprite for better visibility
+        // container.scale.set(Settings.STARLING_SIZE_SCALE); // Scale down the sprite for better visibility
         container.rotation = Math.atan2(velocity.y, velocity.x);
 
         const sprite = new PIXI.Sprite(texture);
