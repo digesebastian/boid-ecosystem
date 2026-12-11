@@ -1,4 +1,4 @@
-import { Application, Graphics } from "pixi.js";
+import { Application, Graphics, Assets } from "pixi.js";
 import { Starling } from "./main classes/starling";
 import { Insect } from "./main classes/insect"
 import { createStarlingTexture, createInsectTexture, createStarlingShimmerTexture } from "./graphics/textureFactory";
@@ -32,7 +32,8 @@ import { InsectGrid } from "./main classes/insectGrid";
   const tl = new TickLogger(120, true); // Log every 120 ticks
 
   // Create textures for starling and insect
-  const starlingTexture = createStarlingTexture(app.renderer);
+  const starlingTexture = await Assets.load('/assets/starling.png');
+  starlingTexture.source.scaleMode = 'linear';
   const starlingShimmerTexture = createStarlingShimmerTexture(app.renderer);
   const insectTexture = createInsectTexture(app.renderer);
 
