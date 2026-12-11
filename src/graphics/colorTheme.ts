@@ -7,7 +7,7 @@ export const Theme = {
     insect1: '#E09F3E',
     insect2: '#CE4257',
     insect3: '#92140C',
-    insectBlink: '#ffdd00',
+    insectBlink: '#ffd700',
     white: '#ffffff',
     black: '#000000',
 } as const;

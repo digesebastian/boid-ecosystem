@@ -1,7 +1,7 @@
 import { Application, Graphics } from "pixi.js";
 import { Starling } from "./main classes/starling";
 import { Insect } from "./main classes/insect"
-import { createStarlingTexture, createInsectTexture } from "./graphics/textureFactory";
+import { createStarlingTexture, createInsectTexture, createStarlingShimmerTexture } from "./graphics/textureFactory";
 import { Theme } from "./graphics/colorTheme";
 import { Settings } from "./settings";
 import { Blink } from "./minor types/blink";
@@ -9,6 +9,7 @@ import { StarlingGroup } from "./main classes/starlingGroup";
 import { Vector, vectorDistance } from "./auxilliary files/vector";
 import { randomPosOutsideRectangle } from "./auxilliary files/helperFunctions";
 import { TickLogger } from "./auxilliary files/tickLogger";
+import { InsectGrid } from "./main classes/insectGrid";
 
 (async () => {
   // Create a new application
@@ -24,13 +25,15 @@ import { TickLogger } from "./auxilliary files/tickLogger";
   // Append the application canvas to the document body
   document.getElementById("pixi-container")!.appendChild(app.canvas);
 
+  // Make the stage clickable
   app.stage.eventMode = 'static';
   app.stage.hitArea = app.screen;
 
-  const tl = new TickLogger(120, true); // Log every 120 ticks (2 seconds at 60 FPS)
+  const tl = new TickLogger(120, true); // Log every 120 ticks
 
   // Create textures for starling and insect
   const starlingTexture = createStarlingTexture(app.renderer);
+  const starlingShimmerTexture = createStarlingShimmerTexture(app.renderer);
   const insectTexture = createInsectTexture(app.renderer);
 
   // Initialize arrays
@@ -42,7 +45,8 @@ import { TickLogger } from "./auxilliary files/tickLogger";
   const debugGraphics = new Graphics();
   app.stage.addChild(debugGraphics);
 
-  let debugMode = false; // Set to true to enable debug mode
+  let debugMode = false;
+  // Toggle debug mode on 'd' key press
   window.addEventListener('keydown', (event) => {
     if (event.key === 'd') {
       debugMode = !debugMode;
@@ -50,48 +54,91 @@ import { TickLogger } from "./auxilliary files/tickLogger";
     }
   });
 
-  if (Settings.STARLING_SPAWN_ON_CLICK) {
-    app.stage.on('pointertap', (event) => {
-      const clickPos = new Vector(event.x, event.y);
-      const clickedStarling = starlings.find(
-        (s) => vectorDistance(clickPos, s.position) <= 25
-      );
-      if (clickedStarling) {
-        clickedStarling.toggleLogging();
-        console.log(`Toggled logging for starling at (${clickedStarling.position.x.toFixed(2)}, ${clickedStarling.position.y.toFixed(2)})`);
-        return; // Exit if a starling was clicked
-      }
+  app.stage.on('pointertap', (event) => {
+    // Check if a starling was clicked
+    const clickPos = new Vector(event.x, event.y);
+    const clickedStarling = starlings.find(
+      (s) => vectorDistance(clickPos, s.position) <= 25
+    );
+    // Toggle logging for the clicked starling if one was clicked, otherwise create a new starling
+    if (clickedStarling) {
+      clickedStarling.toggleLogging();
+      return; // Exit if a starling was clicked
+    }
 
-      const starling = new Starling(starlingTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
+    if (Settings.STARLING_SPAWN_ON_CLICK && starlings.length < Settings.STARLING_MAX_AMOUNT) {
+
+      // Create new starling at the click position
+      const starling = new Starling(starlingTexture, starlingShimmerTexture, event.x, event.y, app.screen.width, app.screen.height, debugGraphics, tl);
       const starlingGroup = new StarlingGroup([starling], debugGraphics);
       console.log(`Created starling at (${event.x}, ${event.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
       starlings.push(starling);
       starlingGroups.push(starlingGroup);
-      app.stage.addChild(starling.sprite);
-    });
-  }
+      app.stage.addChild(starling.spriteContainer.container);
+    }
+  });
 
   let insectTicker = 0;
-  let starlingTicker = Settings.STARLING_TICK_RATE;
+  let starlingTicker = Settings.STARLING_TICK_RATE; // set to max to spawn a starling immediately
 
   app.ticker.add(() => {
     debugGraphics.clear();
 
     tl.tick();
 
+    const insectGrid = new InsectGrid();
+
+    // add insects at a regular interval
+    insectTicker++;
+    if (insectTicker >= Settings.INSECT_TICK_RATE) {
+      insectTicker = 0;
+      const insect = new Insect(insectTexture, Math.random() * app.screen.width, Math.random() * app.screen.height);
+      insects.push(insect);
+      app.stage.addChild(insect.sprite);
+    }
+
+    // remove old blinks
+    for (let i = blinks.length - 1; i >= 0; i--) {
+      blinks[i].lifetime--;
+      if (blinks[i].lifetime <= 0) {
+        blinks.splice(i, 1);
+      }
+    }
+
+    // update existing insects
+    for (const insect of insects) {
+      if (!insect.getIsDead()) {
+        insect.update(blinks);
+        insectGrid.addInsect(insect);
+      }
+    }
+
+    // create new insects from duplication, and remove dead insects
+    for (let i = insects.length - 1; i >= 0; i--) {
+      const insect = insects[i];
+      if (insect.getIsDead()) {
+        insects.splice(i, 1);
+      }
+      else if (insect.wantsToDuplicate()) {
+        const insect = new Insect(insectTexture, insects[i].position.x, insects[i].position.y);
+        insects.push(insect);
+        app.stage.addChild(insect.sprite);
+      }
+    }
+
     // add starlings at a regular interval
     starlingTicker++;
     if (starlingTicker >= Settings.STARLING_TICK_RATE) {
       starlingTicker = 0;
 
-      if (starlings.length < Settings.STARLING_MAX_AMOUNT && Settings.STARLING_SPAWN_RANDOMLY) {
+      if (Settings.STARLING_SPAWN_RANDOMLY && starlings.length < Settings.STARLING_MAX_AMOUNT) {
         const randomPos: Vector = randomPosOutsideRectangle(app.screen);
-        const starling = new Starling(starlingTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
+        const starling = new Starling(starlingTexture, starlingShimmerTexture, randomPos.x, randomPos.y, app.screen.width, app.screen.height, debugGraphics, tl);
         const starlingGroup = new StarlingGroup([starling], debugGraphics);
         console.log(`Created starling at (${randomPos.x}, ${randomPos.y}) with velocity (${starling.velocity.x.toFixed(2)}, ${starling.velocity.y.toFixed(2)})`);
         starlings.push(starling);
         starlingGroups.push(starlingGroup);
-        app.stage.addChild(starling.sprite);
+        app.stage.addChild(starling.spriteContainer.container);
       }
     }
 
@@ -114,36 +161,8 @@ import { TickLogger } from "./auxilliary files/tickLogger";
           starling.drawDebug();
         }
         starling.steer(starlings, groupVelocity, groupCenter, groupRadius);
-      }
-
-    }
-
-    // add insects at a regular interval
-    insectTicker++;
-    if (insectTicker >= Settings.INSECT_TICK_RATE) {
-      insectTicker = 0;
-      const insect = new Insect(insectTexture, Math.random() * app.screen.width, Math.random() * app.screen.height);
-      insects.push(insect);
-      app.stage.addChild(insect.sprite);
-    }
-
-    // remove old blinks
-    for (let i = blinks.length - 1; i >= 0; i--) {
-      blinks[i].lifetime--;
-      if (blinks[i].lifetime <= 0) {
-        blinks.splice(i, 1);
+        starling.eatInsects(insectGrid);
       }
     }
-
-    // update insects
-    for (let i = insects.length - 1; i >= 0; i--) {
-      if (insects[i].wantsToDuplicate()) {
-        const insect = new Insect(insectTexture, insects[i].position.x, insects[i].position.y);
-        insects.push(insect);
-        app.stage.addChild(insect.sprite);
-      }
-      insects[i].update(insects, blinks, i);
-    }
-
   });
 })();

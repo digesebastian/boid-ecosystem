@@ -3,6 +3,9 @@ import { Vector, randomVector, zeroVector, vectorDistance, vectorSub } from '../
 import { DebugTheme, Theme } from '../graphics/colorTheme';
 import { Settings } from '../settings';
 import { TickLogger } from '../auxilliary files/tickLogger';
+import { InsectGrid } from './insectGrid';
+import { Insect } from './insect';
+import { StarlingSpriteContainer } from '../graphics/starlingSpriteContainer';
 
 export class Starling {
     private static readonly CRUISE_SPEED = Settings.STARLING_CRUISE_SPEED; // Cruise speed is half of max speed
@@ -12,7 +15,8 @@ export class Starling {
     private static readonly AVOID_FORCE = Settings.STARLING_AVOID_FORCE * Starling.CRUISE_SPEED;
     private static readonly BORDER_AVOID_FORCE = Settings.STARLING_BORDER_AVOID_FORCE * Starling.CRUISE_SPEED;
 
-    public sprite: PIXI.Sprite;
+    public spriteContainer: StarlingSpriteContainer;
+    private shimmerProgress: number = -1;
     public position: Vector;
     public velocity: Vector;
     private acceleration: Vector;
@@ -33,6 +37,7 @@ export class Starling {
 
     constructor(
         texture: PIXI.Texture<PIXI.TextureSource<any>>,
+        shimmerTexture: PIXI.Texture<PIXI.TextureSource<any>>,
         x: number,
         y: number,
         screenWidth: number,
@@ -49,13 +54,10 @@ export class Starling {
         this.velocity = randomVector();
         this.acceleration = zeroVector();
 
-        this.sprite = new PIXI.Sprite(texture);
-        this.sprite.scale.set(Settings.STARLING_SIZE_SCALE); // Scale down the sprite for better visibility
-        this.sprite.anchor.set(0.5); // Set the anchor to the center of the sprite for proper rotation
-        this.sprite.x = x;
-        this.sprite.y = y;
-        this.sprite.rotation = Math.atan2(this.velocity.y, this.velocity.x);
+        // Sprite graphics      
+        this.spriteContainer = new StarlingSpriteContainer(texture, shimmerTexture, this.position, this.velocity);
     }
+
 
     steer(starlings: Starling[], groupVelocity: Vector, groupCenter: Vector, groupRadius: number) {
         this.avoidForce = zeroVector();
@@ -188,16 +190,53 @@ export class Starling {
         this.velocity.limit(speedLimit);
         this.position.add(this.velocity);
 
-        this.sprite.x = this.position.x;
-        this.sprite.y = this.position.y;
+        this.spriteContainer.setPosition(this.position);
         const targetAngle = Math.atan2(this.velocity.y, this.velocity.x);
-        this.sprite.rotation = targetAngle;
+        this.spriteContainer.setRotation(targetAngle);
+
+        if (this.shimmerProgress >= 0) {
+            this.shimmerProgress += 0.02; // Adjust for faster/slower sweep
+            this.spriteContainer.setShimmerProgress(this.shimmerProgress);
+
+            if (this.shimmerProgress >= 1) {
+                this.shimmerProgress = -1;
+                this.spriteContainer.setShimmerVisible(false);
+            }
+        }
+
         this.acceleration = zeroVector(); // Reset acceleration
+    }
+
+    public eatInsects(insectGrid: InsectGrid) {
+        const { col, row } = insectGrid.getCoordinate(this.position);
+        const insects: Insect[] = [];
+
+        for (let dCol = -1; dCol <= 1; dCol++) {
+            for (let dRow = -1; dRow <= 1; dRow++) {
+                const key = insectGrid.getKey(col + dCol, row + dRow);
+                const bucket = insectGrid.getBucket(key);
+                if (bucket) {
+                    insects.push(...bucket);
+                }
+            }
+        }
+
+        for (const insect of insects) {
+            const distance = vectorDistance(this.position, insect.position);
+            if (distance <= Settings.STARLING_EAT_DISTANCE) {
+                insect.setEaten(); // Mark the insect as eaten
+                if (Settings.STARLING_EAT_ANIMATION_ENABLED) {   
+                    this.shimmerProgress = 0;
+                    this.spriteContainer.setShimmerVisible(true);
+                }
+            }
+        }
     }
 
     public toggleLogging() {
         this.loggingEnabled = !this.loggingEnabled;
-        this.sprite.tint = this.loggingEnabled ? Theme.black : Theme.white; // Change color to indicate logging state
+        const mainSprite = this.spriteContainer.getMainSprite();
+        mainSprite.tint = this.loggingEnabled ? Theme.black : Theme.white; // Change color to indicate logging state
     }
 
     private log(message: () => string) {

@@ -17,9 +17,13 @@
 - [x] Change alignment force to use group velocity
 - [x] Limit group size
 - [] Steer too big groups away from each other
+- [] Make group velocity less dependent on cohesion and avoid forces
 - [] Eat insects
-    - [] small animation when eating an insect
+    - [x] put insects in a grid, so that the starlings only have to check a portion of the window when looking for insects
+    - [x] starlings passing over insects eats them
+    - [x] small animation when eating an insect
     - [] limit amount of insects that can be eaten by one starling
+    - [] display starlings above insects
     - [] logic for locating insect near a position
     - [] steer locally towards nearby insect
     - [] spawn new starlings when group is large enough and starling is well-fed
@@ -53,3 +57,5 @@
 
 # Nice to have
 - [] Allow to select different color palettes
+- [] Grid for starlings, so they only have to check a certain portion of the window, when looking out for other starlings
+- [] Animation when starlings need to turn sharply
